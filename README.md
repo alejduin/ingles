@@ -27,17 +27,17 @@ A suite of interactive, client-side web applications designed to help Spanish-sp
 ### Game Mechanics
 
 - **Flashcards** (`vocabulario.html`): Click cards to flip between English and Spanish. A doughnut chart shows category progress.
-- **Trivia** (all trivia files): Click the speaker icon to hear pronunciation, then choose the correct translation. Must listen before answering.
+- **Trivia** (all trivia files): Tap the word card to hear it, then choose the correct translation. Listening first is mandatory by design. Only first-try answers score; a wrong option stays crossed out, and after a second miss the right answer is highlighted. The end screen shows "X de N a la primera", lists the missed words and offers a review round with only those.
+- **Progress** is saved per device in `localStorage` (`ingles:progreso`, `ingles:ultimo`). The menu turns it into stars (best first-try score: 90 %+ three, 70 %+ two, otherwise one), a "Sigue aquí" tag on the last game opened, and a "palabras por repasar" counter. If storage is blocked the games and menu still work.
 
 ## Tech Stack
 
 - **HTML / CSS / JavaScript** — no frameworks or bundlers
 - **Tailwind CSS** (CDN) — utility-first styling
 - **Chart.js** (CDN) — progress doughnut chart (vocabulario.html only)
-- **Google Fonts: Nunito** — brand typeface
+- **Google Fonts** — Baloo 2 (headings), Nunito (text), Noto Color Emoji (consistent emoji across systems)
 - **Google Translate TTS** — audio pronunciation
 - **Web Speech API** — fallback TTS
-- **Gemini API** — optional AI-generated sentences/stories (disabled by default; requires an API key)
 
 ## Vocabulary Data
 
@@ -112,26 +112,12 @@ Notes:
 
 To add or edit words there, modify the `fullVocabList` array in the corresponding HTML file.
 
-## Configuration
-
-### Gemini API Key
-
-To enable AI-generated stories and example sentences, set `apiKey` in each file:
-
-```js
-const apiKey = "your-api-key-here";
-```
-
-The key is intentionally left blank (`""`) and expected to be injected at runtime.
-
-> **Warning:** this site is public and the code runs entirely in the browser. Any key hardcoded into these files is visible to anyone via View Source. Do not commit a real key — use a backend proxy or an HTTP-referrer-restricted key instead.
-
 ## Project Structure
 
 ```
 ingles/
 ├── index.html                    # landing page, builds its menu from units.json
-├── units.json                    # manifest: every game card and filter
+├── units.json                    # manifest: games, units, next exam
 ├── vocabulario.html              # Flashcards Unit 5 (Chart.js dashboard)
 ├── trivia.html                   # Reusable riddle quiz, reads ?data=<file>.json
 ├── vocabulario-unidad.html       # Reusable word quiz, reads ?data=<file>.json
@@ -155,31 +141,37 @@ Each HTML file is self-contained (HTML + CSS + JS in one file). No shared module
 ```jsonc
 {
   "schemaVersion": 1,
-  "categories": [                      // drives the filter buttons
-    { "id": "trivia", "icon": "🎯", "label": "Trivia" }
-  ],
+  "exam": {                            // optional: the "next exam" block at the top
+    "title": "Examen del 3er trimestre",
+    "date": "2026-12-07",              // YYYY-MM-DD; hidden once the date has passed
+    "hrefs": ["vocabulario-unidad.html?data=words-13-14.json"]
+  },
+  "units": {                           // optional: how each unit card looks
+    "10": { "icon": "🚑", "topic": "Transporte, energía y materiales" },
+    "13-14": { "title": "Unidades 13–14", "icon": "⚙️", "topic": "..." },
+    "science": { "title": "Science", "icon": "🔬", "topic": "...", "subject": "ciencia" }
+  },
+  "categories": [ { "id": "trivia", "icon": "🎯", "label": "Trivia" } ],
   "games": [
     {
       "title": "Trivia – Unit 5",
       "href": "vocabulario-unidad.html?data=words-05.json",
       "icon": "🎯",
-      "iconLabel": "diana",            // optional, for screen readers
       "desc": "Insectos, adjetivos y el mundo que nos rodea.",
-      "category": "trivia",            // must exist in "categories"
-      "badge": "Trivia",
-      "count": "36 palabras",
-      "theme": "sky",                  // amber | sky | green | violet
-      "recommended": true,             // optional, adds the "¡Empieza aquí!" ribbon
-      "ariaLabel": "..."               // optional, generated from title + desc if absent
+      "category": "trivia",            // "vocabulario" = flashcards, "ciencia" = Science subject
+      "unit": "5",                     // optional: otherwise taken from words-NN in href
+      "label": "Trivia"                // optional: button text (default by game type)
     }
   ]
 }
 ```
 
 Notes:
-- A filter button only appears if at least one game uses that category. An empty filter would blank the screen with no explanation.
-- An unknown `theme` falls back to `sky` rather than rendering an unstyled card.
-- Adding a unit end to end = write `words-NN.json` (and/or `riddles-NN.json`), then append one entry to `games`. Nothing else.
+- Games are **grouped by unit**, newest first, Science last. The unit comes from `unit` or from `words-NN` in the `href`. A unit missing from `units` still renders, as "Unidad N" with the game's `desc` (first letter capitalised), so a unit published by the bot shows up with no manual step; adding it to `units` just gives it a better icon and topic.
+- Filters are by subject (Todo / Inglés / Ciencia) and only appear when there is more than one subject.
+- The bot merges `games` by `href` and keeps every other top-level key, so `exam` and `units` survive a publish. Hand-added fields on a game (`unit`, `label`) also survive, but fields the bot writes (`icon`, `desc`, `title`) are overwritten if that same unit is republished.
+- Hidden categories (`CATEGORIAS_OCULTAS` in `index.html`, today `adivinanzas`) are filtered out in the page, not in the JSON, because the bot rewrites the JSON.
+- Adding a unit end to end = write `words-NN.json`, then append one entry to `games`. Nothing else.
 
 ### The two reusable pages
 

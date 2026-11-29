@@ -15,6 +15,11 @@ deduce leyendo el código.
   8+ años hispanohablantes. Los gradientes vivos, Nunito redondeada, los colores
   saturados y las formas flotantes están puestos para ellos. Las skills de diseño
   empujan hacia lo sobrio y editorial: no las dejes "arreglar" esto.
+- **"Escucha primero" en la trivia es intencional.** Las opciones se desbloquean
+  al tocar la tarjeta y oír la palabra: el objetivo incluye la pronunciación. Se
+  puede cambiar cómo se ve el bloqueo, pero no quitarlo ni hacerlo automático.
+- **Identidad visual decidida:** color de marca azul tinta y Baloo 2 para títulos
+  (Nunito sigue para el texto). Detalle en `plans/004-rediseno-ux.md` §4 y §7.
 - **Cada archivo lleva su propio CSS y JS.** No hay módulos compartidos. Un cambio
   transversal se replica a mano en cada HTML.
 - **`index.html` no lleva tarjetas escritas a mano.** Construye el menú y los filtros

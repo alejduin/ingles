@@ -4,191 +4,347 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Explorador de Inglés</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Nunito', 'sans-serif'] },
-                    colors: {
-                        brand: { light: '#e0f2fe', DEFAULT: '#0ea5e9', dark: '#0284c7' },
-                        amber: { light: '#fef3c7', DEFAULT: '#f59e0b', dark: '#d97706' },
-                    }
-                }
-            }
-        }
-    </script>
+    <meta name="description" content="Juegos para practicar el vocabulario de inglés de cada unidad.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231E3A8A'/><text x='50' y='70' font-size='58' text-anchor='middle'>📘</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Baloo 2 para títulos, Nunito para texto y Noto Color Emoji para que los
+         iconos se vean igual en Windows, Linux, Android e iPad. -->
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&family=Nunito:wght@400;600;700;800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
     <style>
+        /* ---------------------------------------------------------------
+           Dirección visual "cuaderno de explorador" (plans/004 §4).
+           Un solo color de marca (azul tinta) y acentos con significado:
+           sky = trivia, amber = tarjetas, green = ciencia.
+           --------------------------------------------------------------- */
+        :root {
+            --papel: #FFF8EC;
+            --punto: rgba(30, 58, 138, 0.10);
+            --tinta: #1E3A8A;
+            --tinta-sombra: #14275E;
+            --tinta-clara: #DBE4FF;
+            --texto: #1B2440;
+            --texto-suave: #4B5675;
+            --borde: #1B2440;
+
+            --sky: #0EA5E9;  --sky-sombra: #0369A1;  --sky-clara: #E0F2FE;
+            --amber: #F59E0B; --amber-sombra: #B45309; --amber-clara: #FEF3C7;
+            --green: #22C55E; --green-sombra: #15803D; --green-clara: #DCFCE7;
+
+            --radio: 22px;
+            --radio-chico: 14px;
+            --emoji: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+        }
+
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            font-family: 'Nunito', sans-serif;
+            min-height: 100dvh;
+            font-family: 'Nunito', system-ui, sans-serif;
+            color: var(--texto);
+            background-color: var(--papel);
+            /* Trama de puntos de libreta */
+            background-image: radial-gradient(var(--punto) 1.4px, transparent 1.6px);
+            background-size: 22px 22px;
             overflow-x: hidden;
         }
+
+        h1, h2, h3, .titulo {
+            font-family: 'Baloo 2', 'Nunito', sans-serif;
+            text-wrap: balance;
+            line-height: 1.1;
+        }
+
+        .emoji { font-family: var(--emoji); font-weight: 400; line-height: 1; }
 
         .skip-link {
             position: absolute;
             top: -100%;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 100;
-            background: #fbbf24;
-            color: #1e1b4b;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0 0 1rem 1rem;
+            left: 16px;
+            z-index: 10;
+            background: var(--tinta);
+            color: #fff;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0 0 var(--radio-chico) var(--radio-chico);
             font-weight: 800;
-            font-size: 1rem;
             text-decoration: none;
-            transition: top 0.2s;
         }
         .skip-link:focus { top: 0; }
 
-        .floating-shapes {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
+        :focus-visible { outline: 4px solid var(--amber); outline-offset: 3px; }
 
-        .shape {
-            position: absolute;
-            border-radius: 50%;
-            opacity: 0.15;
-            animation: floatUp linear infinite;
-        }
-        .shape::after {
-            content: '\2605';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 1.3rem;
-            color: inherit;
-            opacity: 0.6;
-        }
-
-        .shape:nth-child(1) { width: 60px; height: 60px; background: #fbbf24; left: 10%; animation-duration: 18s; animation-delay: 0s; box-shadow: 0 0 30px rgba(251,191,36,0.3); }
-        .shape:nth-child(2) { width: 40px; height: 40px; background: #34d399; left: 25%; animation-duration: 22s; animation-delay: 2s; box-shadow: 0 0 20px rgba(52,211,153,0.3); }
-        .shape:nth-child(3) { width: 80px; height: 80px; background: #f472b6; left: 45%; animation-duration: 20s; animation-delay: 4s; box-shadow: 0 0 40px rgba(244,114,182,0.3); }
-        .shape:nth-child(4) { width: 50px; height: 50px; background: #60a5fa; left: 65%; animation-duration: 24s; animation-delay: 1s; box-shadow: 0 0 25px rgba(96,165,250,0.3); }
-        .shape:nth-child(5) { width: 70px; height: 70px; background: #a78bfa; left: 80%; animation-duration: 19s; animation-delay: 3s; box-shadow: 0 0 35px rgba(167,139,250,0.3); }
-        .shape:nth-child(6) { width: 35px; height: 35px; background: #fbbf24; left: 90%; animation-duration: 21s; animation-delay: 5s; box-shadow: 0 0 18px rgba(251,191,36,0.3); }
-        .shape:nth-child(7) { width: 55px; height: 55px; background: #34d399; left: 5%; animation-duration: 23s; animation-delay: 6s; box-shadow: 0 0 28px rgba(52,211,153,0.3); }
-        .shape:nth-child(8) { width: 45px; height: 45px; background: #f472b6; left: 55%; animation-duration: 17s; animation-delay: 2s; box-shadow: 0 0 22px rgba(244,114,182,0.3); }
-        .shape:nth-child(9) { width: 30px; height: 30px; background: #60a5fa; left: 15%; animation-duration: 25s; animation-delay: 1s; box-shadow: 0 0 15px rgba(96,165,250,0.3); }
-        .shape:nth-child(10) { width: 65px; height: 65px; background: #a78bfa; left: 72%; animation-duration: 20s; animation-delay: 4s; box-shadow: 0 0 32px rgba(167,139,250,0.3); }
-
-        @keyframes floatUp {
-            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-            10% { opacity: 0.15; }
-            90% { opacity: 0.15; }
-            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
-        }
-
-        main { position: relative; z-index: 1; }
-
-        .hero { text-align: center; padding: 2.5rem 1.5rem 1.5rem; }
-
-        .hero h1 {
-            font-size: 2.8rem;
-            font-weight: 900;
-            color: white;
-            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
-            animation: fadeInDown 0.8s ease-out;
-        }
-
-        .hero-steps {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 0.75rem;
-            margin: 1.5rem auto 0;
-            flex-wrap: wrap;
-            max-width: 700px;
-            animation: fadeInUp 0.8s ease-out 0.2s both;
-        }
-
-        .step {
-            background: rgba(255,255,255,0.15);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.25);
-            border-radius: 1.25rem;
-            padding: 0.85rem 1.25rem;
-            color: white;
-            font-weight: 700;
-            font-size: 1.05rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            flex: 1;
-            min-width: 130px;
-            justify-content: center;
-        }
-
-        .step .step-icon { font-size: 1.5rem; }
-
-        .step-arrow {
-            color: rgba(255,255,255,0.4);
-            font-size: 1.5rem;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-
-        .filters-wrapper {
-            max-width: 1100px;
+        .envoltorio {
+            max-width: 1040px;
             margin: 0 auto;
-            padding: 0 1.5rem 1.25rem;
-            animation: fadeInUp 0.8s ease-out 0.3s both;
+            padding: 0 16px;
         }
 
-        .filters {
+        /* ------------------------------------------------------ cabecera */
+        .cabecera {
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            justify-content: center;
-            background: rgba(255,255,255,0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 1.5rem;
-            padding: 0.75rem 1rem;
+            align-items: center;
+            gap: 14px;
+            padding: 28px 0 20px;
+        }
+        .cabecera .sello {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--tinta);
+            box-shadow: 0 5px 0 var(--tinta-sombra);
+            font-size: 30px;
+        }
+        .cabecera h1 {
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            font-weight: 800;
+            color: var(--tinta);
+            letter-spacing: -0.01em;
+        }
+        .cabecera p {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--texto-suave);
+            margin-top: 2px;
         }
 
-        .filter-btn {
-            font-family: 'Nunito', sans-serif;
-            font-weight: 700;
-            font-size: 0.85rem;
-            padding: 0.5rem 1rem;
-            border: 2px solid transparent;
+        /* --------------------------------------------- pegatina (común) */
+        .pegatina {
+            background: #fff;
+            border: 2.5px solid var(--borde);
+            border-radius: var(--radio);
+            box-shadow: 0 6px 0 var(--borde);
+        }
+
+        /* ------------------------------------------------ próximo examen */
+        .examen {
+            margin-bottom: 28px;
+            padding: 22px 20px 24px;
+            background: var(--tinta);
+            border-color: var(--tinta-sombra);
+            box-shadow: 0 7px 0 var(--tinta-sombra);
+            color: #fff;
+        }
+        .examen[hidden] { display: none; }
+        .examen .cuenta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            color: var(--tinta);
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 6px 12px;
             border-radius: 999px;
-            cursor: pointer;
-            background: transparent;
-            color: rgba(255,255,255,0.7);
-            transition: color 200ms ease, background-color 200ms ease;
-            outline: none;
         }
-        .filter-btn:hover { color: white; background: rgba(255,255,255,0.1); }
-        .filter-btn:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
-        .filter-btn.active {
-            background: white;
-            color: #4c1d95;
-            border-color: rgba(255,255,255,0.3);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        .examen h2 {
+            font-size: clamp(1.6rem, 4.5vw, 2.1rem);
+            font-weight: 800;
+            margin: 12px 0 2px;
         }
-
-        .games-grid { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 3rem; }
-
-        .games-grid ul {
+        .examen .fecha {
+            font-weight: 700;
+            color: var(--tinta-clara);
+            margin-bottom: 18px;
+        }
+        .examen .juegos-examen {
             list-style: none;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
+            gap: 14px;
+        }
+        @media (min-width: 700px) {
+            .examen .juegos-examen { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* --------------------------------------------- botón de un juego */
+        .game-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 64px;
+            padding: 10px 14px;
+            text-decoration: none;
+            color: var(--texto);
+            background: var(--acento-clara, #fff);
+            border: 2.5px solid var(--borde);
+            border-radius: var(--radio-chico);
+            box-shadow: 0 5px 0 var(--acento-sombra, var(--borde));
+            transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+            position: relative;
+        }
+        /* Se hunde al pulsar: la sombra dura "se aplasta" bajo el botón */
+        .game-card:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--acento-sombra, var(--borde));
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .game-card:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--acento-sombra, var(--borde)); }
+            .game-card:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--acento-sombra, var(--borde)); }
+        }
+        .game-card.sky   { --acento-clara: var(--sky-clara);   --acento-sombra: var(--sky-sombra); }
+        .game-card.amber { --acento-clara: var(--amber-clara); --acento-sombra: var(--amber-sombra); }
+        .game-card.green { --acento-clara: var(--green-clara); --acento-sombra: var(--green-sombra); }
+
+        .game-card .icono { font-size: 28px; flex-shrink: 0; }
+        .game-card .nombre {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1;
+        }
+        .game-card .nombre strong {
+            font-family: 'Baloo 2', 'Nunito', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            line-height: 1.15;
+        }
+        .game-card .nombre small {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--texto-suave);
+        }
+        .estrellas {
+            flex-shrink: 0;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            color: #F59E0B;
+            -webkit-text-stroke: 0.6px var(--borde);
+        }
+        .estrellas .apagada { color: #fff; }
+
+        .sigue-aqui {
+            position: absolute;
+            top: -12px;
+            right: 10px;
+            background: var(--amber);
+            color: var(--texto);
+            border: 2px solid var(--borde);
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 1px 9px;
+        }
+
+        /* ------------------------------------------------------ filtros */
+        .barra {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .barra h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--tinta);
+        }
+        .filtros {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            background: #fff;
+            border: 2.5px solid var(--borde);
+            border-radius: 999px;
+        }
+        .filtros[hidden] { display: none; }
+        .filtro {
+            font: inherit;
+            font-weight: 800;
+            font-size: 1rem;
+            min-height: 44px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--texto-suave);
+            cursor: pointer;
+            transition: background-color 150ms ease, color 150ms ease;
+        }
+        .filtro[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+
+        /* --------------------------------------------------- unidades */
+        .unidades {
+            list-style: none;
+            display: grid;
+            gap: 22px;
+            padding-bottom: 40px;
+        }
+        @media (min-width: 760px) {
+            /* Cada tarjeta con su altura: estirarlas dejaba huecos en blanco */
+            .unidades { grid-template-columns: 1fr 1fr; align-items: start; }
+        }
+        .unidad { padding: 18px 18px 20px; }
+        .unidad[hidden] { display: none; }
+        .unidad .cabeza {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .unidad .baldosa {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            border: 2.5px solid var(--borde);
+            background: var(--tinta-clara);
+            font-size: 32px;
+        }
+        .unidad.ciencia .baldosa { background: var(--green-clara); }
+        .unidad h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--tinta);
+        }
+        .unidad.ciencia h3 { color: var(--green-sombra); }
+        .unidad .tema {
+            font-weight: 600;
+            color: var(--texto-suave);
+            line-height: 1.35;
+            margin-top: 2px;
+        }
+        .unidad .juegos {
+            list-style: none;
+            display: grid;
+            gap: 14px;
+        }
+        .por-repasar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #9A3412;
+            background: #FFEDD5;
+            border: 2px solid #FDBA74;
+            border-radius: 999px;
+            padding: 3px 12px;
+        }
+
+        .aviso {
+            margin: 8px 0 40px;
+            padding: 18px 20px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+        .aviso[hidden] { display: none; }
+        .aviso code {
+            background: var(--tinta-clara);
+            padding: 1px 6px;
+            border-radius: 6px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 8px 16px 32px;
+            color: var(--texto-suave);
+            font-weight: 600;
         }
 
         .sr-only {
@@ -196,434 +352,358 @@
             overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
         }
 
-        .game-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            text-decoration: none;
-            color: inherit;
-            background: linear-gradient(135deg, var(--card-bg), #ffffff);
-            border: 3px solid var(--card-border);
-            border-radius: 2rem;
-            padding: 1.75rem 1.5rem;
-            box-shadow: 0 8px 30px var(--card-shadow);
-            transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1),
-                        box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1);
-            transform: translateY(0);
-            /* Sin `both` a propósito. Con relleno hacia delante, la animación
-               sigue siendo dueña de `transform` al terminar, y en la cascada
-               una animación gana a una declaración normal: el translateY(-8px)
-               del :hover no llegaba a aplicarse nunca. Las tarjetas no llevan
-               animation-delay, así que `backwards` tampoco aportaba nada, y el
-               estado base ya coincide con el último fotograma: no hay salto. */
-            animation: cardFadeIn 0.6s ease-out;
-            position: relative;
-            overflow: hidden;
-            outline: none;
-        }
-
-        .game-card.hidden { display: none; }
-
-        .game-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 5px;
-            background: var(--card-accent);
-            border-radius: 2rem 2rem 0 0;
-        }
-
-        .game-card:hover {
-            box-shadow: 0 16px 50px var(--card-shadow-hover);
-        }
-        .game-card:active { transform: translateY(-2px) scale(0.98); }
-        .game-card:focus-visible { outline: 4px solid #fbbf24; outline-offset: 4px; }
-
-        .game-card.recommended {
-            border-color: #fbbf24;
-            box-shadow: 0 8px 30px rgba(251,191,36,0.25), 0 0 0 3px rgba(251,191,36,0.15);
-            scroll-margin-top: 2rem;
-        }
-        .game-card.recommended:hover {
-            box-shadow: 0 16px 50px rgba(251,191,36,0.35), 0 0 0 3px rgba(251,191,36,0.2);
-        }
-
-        .recommended-badge {
-            position: absolute;
-            top: 0.75rem;
-            right: 0.75rem;
-            background: linear-gradient(135deg, #fbbf24, #f59e0b);
-            color: #1e1b4b;
-            font-size: 0.7rem;
-            font-weight: 800;
-            padding: 0.3rem 0.7rem;
-            border-radius: 999px;
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-            box-shadow: 0 2px 10px rgba(251,191,36,0.4);
-            animation: badgePulse 2s ease-in-out infinite;
-            z-index: 1;
-        }
-        @keyframes badgePulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        .game-card .icon {
-            font-size: 3.5rem;
-            line-height: 1;
-            margin-bottom: 0.75rem;
-            transition: transform 0.3s ease;
-        }
-        /* El movimiento de hover solo donde hay puntero fino: en táctil el tap
-           sintetiza :hover y dejaría la tarjeta levantada hasta tocar en otro sitio. */
-        @media (hover: hover) and (pointer: fine) {
-            .game-card:hover { transform: translateY(-8px) scale(1.02); }
-            .game-card:hover .icon { transform: scale(1.25) rotate(-10deg); }
-        }
-
-        .game-card .title {
-            font-size: 1.25rem;
-            font-weight: 800;
-            margin-bottom: 0.35rem;
-        }
-
-        .game-card .desc {
-            font-size: 1rem;
-            color: #475569;
-            line-height: 1.5;
-            flex: 1;
-        }
-
-        .game-card .badge {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.3rem 0.9rem;
-            border-radius: 999px;
-            margin-top: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-
-        .game-card .word-count {
-            font-size: 0.85rem;
-            color: #64748b;
-            margin-top: 0.3rem;
-            font-weight: 700;
-        }
-
-        .game-card.amber { --card-accent: #f59e0b; --card-bg: #fffbeb; --card-border: #fef3c7; --card-shadow: rgba(245,158,11,0.12); --card-shadow-hover: rgba(245,158,11,0.25); }
-        .game-card.amber .title { color: #d97706; }
-        .game-card.amber .badge { background: #fef3c7; color: #92400e; }
-
-        .game-card.sky { --card-accent: #0ea5e9; --card-bg: #f0f9ff; --card-border: #e0f2fe; --card-shadow: rgba(14,165,233,0.12); --card-shadow-hover: rgba(14,165,233,0.25); }
-        .game-card.sky .title { color: #0284c7; }
-        .game-card.sky .badge { background: #e0f2fe; color: #075985; }
-
-        .game-card.green { --card-accent: #22c55e; --card-bg: #f0fdf4; --card-border: #dcfce7; --card-shadow: rgba(34,197,94,0.12); --card-shadow-hover: rgba(34,197,94,0.25); }
-        .game-card.green .title { color: #16a34a; }
-        .game-card.green .badge { background: #dcfce7; color: #166534; }
-
-        .game-card.violet { --card-accent: #8b5cf6; --card-bg: #f5f3ff; --card-border: #ede9fe; --card-shadow: rgba(139,92,246,0.12); --card-shadow-hover: rgba(139,92,246,0.25); }
-        .game-card.violet .title { color: #6d28d9; }
-        .game-card.violet .badge { background: #ede9fe; color: #5b21b6; }
-
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes cardFadeIn {
-            from { opacity: 0; transform: translateY(40px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* El animation-delay escalonado se aplica desde JS al pintar cada tarjeta.
-           Antes estaba aquí como .game-card:nth-child(N), pero .game-card es el <a>
-           y es hijo único de su <li>: :nth-child(1) casaba con todas y el resto de
-           reglas no casaba con ninguna, así que el escalonado nunca ocurrió. */
-
-        .list-error {
-            max-width: 640px;
-            margin: 2rem auto 0;
-            padding: 1.25rem 1.5rem;
-            border-radius: 1rem;
-            background: rgba(255,255,255,0.12);
-            color: #fff;
-            font-weight: 600;
-            line-height: 1.6;
-            text-align: center;
-        }
-        .list-error[hidden] { display: none; }
-        .list-error code {
-            background: rgba(0,0,0,0.25);
-            padding: 0.1rem 0.4rem;
-            border-radius: 0.4rem;
-        }
-
+        /* Menos movimiento: el botón sigue cambiando de sombra al pulsar, pero
+           no se desplaza. */
         @media (prefers-reduced-motion: reduce) {
-            .shape { animation: none !important; }
-            .game-card { animation: none !important; opacity: 1 !important; transform: none !important; }
-            .hero h1,
-            .hero-steps,
-            .filters-wrapper { animation: none !important; }
-            .game-card:hover { transform: none !important; }
-            .game-card:hover .icon { transform: none !important; }
-            .recommended-badge { animation: none !important; }
-        }
-
-        footer {
-            position: relative;
-            z-index: 1;
-            text-align: center;
-            padding: 2rem 1.5rem;
-            color: rgba(255,255,255,0.6);
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 640px) {
-            .games-grid ul { grid-template-columns: 1fr; }
-            .hero { padding: 2rem 1rem 1rem; }
-            .hero h1 { font-size: 2rem; }
-            .hero-steps { flex-direction: column; align-items: stretch; gap: 0.5rem; }
-            .step-arrow { transform: rotate(90deg); align-self: center; }
-            .step { min-width: auto; }
-            .filters-wrapper { padding: 0 1rem 1rem; }
-            .filters { gap: 0.35rem; padding: 0.5rem 0.75rem; }
-            .filter-btn { font-size: 0.8rem; padding: 0.4rem 0.75rem; }
-            .games-grid { padding: 0 1rem 2rem; }
-            .game-card { padding: 1.5rem 1.25rem; }
-            .game-card .icon { font-size: 2.8rem; }
+            .game-card { transition: box-shadow 100ms ease-out; }
+            .game-card:hover,
+            .game-card:active { transform: none; }
         }
     </style>
 </head>
 <body>
 
-    <a href="#main-content" class="skip-link">Saltar al contenido</a>
+    <a href="#unidades" class="skip-link">Saltar a los juegos</a>
 
-    <div class="floating-shapes" aria-hidden="true">
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-    </div>
-
-    <main id="main-content">
-
-        <section class="hero">
-            <h1><span role="img" aria-label="estrella">🌟</span> ¡Explorador de Inglés!</h1>
-            <div class="hero-steps" role="list">
-                <div class="step" role="listitem"><span class="step-icon" role="img" aria-label="audífonos">🎧</span> Escucha</div>
-                <span class="step-arrow" aria-hidden="true">→</span>
-                <div class="step" role="listitem"><span class="step-icon" role="img" aria-label="libro">📖</span> Aprende</div>
-                <span class="step-arrow" aria-hidden="true">→</span>
-                <div class="step" role="listitem"><span class="step-icon" role="img" aria-label="videojuego">🎮</span> Juega</div>
+    <div class="envoltorio">
+        <header class="cabecera">
+            <span class="sello emoji" role="img" aria-label="libro azul">📘</span>
+            <div>
+                <h1>Explorador de Inglés</h1>
+                <p>¿Qué practicamos hoy?</p>
             </div>
-        </section>
+        </header>
 
-        <div class="filters-wrapper">
-            <div class="filters" role="group" aria-label="Filtrar juegos por categoría" id="filters">
-                <button class="filter-btn active" data-filter="all" aria-pressed="true">Todos</button>
-                <!-- El resto de filtros se inyecta desde units.json -->
+        <main>
+            <section id="examen" class="examen pegatina" aria-labelledby="examen-titulo" hidden>
+                <span class="cuenta"><span class="emoji" aria-hidden="true">📅</span> <span id="examen-cuenta"></span></span>
+                <h2 id="examen-titulo">Mi próximo examen</h2>
+                <p id="examen-fecha" class="fecha"></p>
+                <ul id="examen-juegos" class="juegos-examen"></ul>
+            </section>
+
+            <div class="barra">
+                <h2 id="titulo-unidades">Unidades</h2>
+                <div id="filtros" class="filtros" role="group" aria-label="Filtrar por materia" hidden></div>
             </div>
-        </div>
 
-        <h2 class="sr-only">Selecciona un juego</h2>
-        <nav aria-label="Juegos de vocabulario" class="games-grid">
-            <ul id="game-list">
-                <!-- Las tarjetas se inyectan desde units.json -->
-            </ul>
-            <p id="list-error" class="list-error" hidden>
+            <ul id="unidades" class="unidades" aria-labelledby="titulo-unidades"></ul>
+
+            <p id="aviso-error" class="aviso pegatina" hidden>
                 No pude cargar la lista de juegos (<code>units.json</code>).
                 Si abriste esta página con doble clic, el navegador bloquea la lectura
                 de archivos locales: usa un servidor, por ejemplo
                 <code>python3 -m http.server</code>.
             </p>
-        </nav>
+        </main>
+    </div>
 
-    </main>
-
-    <footer>
-        <span role="img" aria-label="estrella">🌟</span> Creado para que aprender inglés sea una aventura divertida.<br>
-        Abre cualquier juego desde esta página o directamente desde los archivos.
-    </footer>
+    <footer>Un juego cada día y el vocabulario se queda. <span class="emoji" aria-hidden="true">💪</span></footer>
 
     <!--
         FORMATO DE units.json
 
         Este menú no lleva tarjetas escritas a mano: se construye desde units.json.
         Publicar un juego nuevo = añadir una entrada a "games". No se toca este HTML.
+        El bot de n8n fusiona "games" por href y conserva el resto de claves.
 
         {
           "schemaVersion": 1,
-          "categories": [                       // define los botones de filtro
-            { "id": "trivia", "icon": "🎯", "label": "Trivia" }
-          ],
+          "exam": {                                 // opcional: "Mi próximo examen"
+            "title": "Examen del 3er trimestre",
+            "date": "2026-12-07",                   // AAAA-MM-DD; pasada la fecha se oculta
+            "hrefs": ["vocabulario-unidad.html?data=words-13-14.json"]
+          },
+          "units": {                                // opcional: cómo se ve cada unidad
+            "10": { "icon": "🚑", "topic": "Transporte y energía" },
+            "13-14": { "title": "Unidades 13–14", "icon": "⚙️", "topic": "..." },
+            "science": { "title": "Science", "icon": "🔬", "topic": "...", "subject": "ciencia" }
+          },
+          "categories": [ { "id": "trivia", "icon": "🎯", "label": "Trivia" } ],
           "games": [
             {
               "title": "Trivia – Unit 5",
               "href": "vocabulario-unidad.html?data=words-05.json",
               "icon": "🎯",
-              "iconLabel": "diana",             // opcional, para lectores de pantalla
               "desc": "Insectos, adjetivos y el mundo que nos rodea.",
-              "category": "trivia",             // debe existir en "categories"
-              "badge": "Trivia",
-              "count": "36 palabras",
-              "theme": "sky",                   // amber | sky | green | violet
-              "recommended": true,              // opcional, pone el "¡Empieza aquí!"
-              "ariaLabel": "..."                // opcional, se genera si falta
+              "category": "trivia",
+              "unit": "5",                          // opcional: si falta, sale de words-NN
+              "label": "Trivia"                     // opcional: texto del botón
             }
           ]
         }
+
+        Agrupación: cada juego va a la unidad de su campo "unit" o, si falta, a la
+        que diga words-NN en el href. Una unidad sin entrada en "units" se pinta
+        igual, con "Unidad N" y la descripción del juego.
     -->
 
     <script>
-        (function() {
+        (function () {
             'use strict';
-
-            var TEMAS = ['amber', 'sky', 'green', 'violet'];
 
             // Categorías ocultas del menú. Se filtran aquí y no en units.json porque
             // el bot de n8n reescribe units.json al publicar y volvería a meterlas.
             // Las páginas y los JSON siguen existiendo: quitar el id las devuelve.
             // 'adivinanzas': en pausa hasta revisar si cumple su objetivo.
             var CATEGORIAS_OCULTAS = ['adivinanzas'];
-            var lista = document.getElementById('game-list');
-            var filtros = document.getElementById('filters');
-            var cajaError = document.getElementById('list-error');
 
-            function mostrarError() {
-                cajaError.hidden = false;
-            }
+            // Progreso local: lo escriben las trivias al terminar una ronda.
+            // { href: { pct, pendientes, fecha } } y el último juego abierto.
+            var CLAVE_PROGRESO = 'ingles:progreso';
+            var CLAVE_ULTIMO = 'ingles:ultimo';
 
-            function crearTarjeta(juego, indice) {
-                var a = document.createElement('a');
-                var tema = TEMAS.indexOf(juego.theme) !== -1 ? juego.theme : 'sky';
+            var MATERIAS = { ingles: 'Inglés', ciencia: 'Ciencia' };
 
-                a.className = 'game-card ' + tema + (juego.recommended ? ' recommended' : '');
-                a.href = juego.href;
-                a.dataset.category = juego.category || '';
-                a.setAttribute('aria-label', juego.ariaLabel || (juego.title + ': ' + juego.desc));
+            var elUnidades = document.getElementById('unidades');
+            var elFiltros = document.getElementById('filtros');
 
-                // El escalonado se aplica aquí y no en CSS: .game-card es hijo único
-                // de su <li>, así que :nth-child() casaba con todas las tarjetas a la
-                // vez. Además así no hay tope en el número de juegos.
-                a.style.animationDelay = (0.1 + indice * 0.05).toFixed(2) + 's';
-
-                if (juego.recommended) {
-                    a.appendChild(crearSpan('recommended-badge', '🌟 ¡Empieza aquí!', 'recomendado'));
+            function leerLocal(clave, porDefecto) {
+                try {
+                    var v = localStorage.getItem(clave);
+                    return v ? JSON.parse(v) : porDefecto;
+                } catch (e) {
+                    return porDefecto;
                 }
-                a.appendChild(crearSpan('icon', juego.icon, juego.iconLabel || juego.title));
-                a.appendChild(crearSpan('title', juego.title));
-                a.appendChild(crearSpan('desc', juego.desc));
-                a.appendChild(crearSpan('badge', juego.badge));
-                a.appendChild(crearSpan('word-count', juego.count));
-
-                var li = document.createElement('li');
-                li.appendChild(a);
-                return li;
             }
 
-            function crearSpan(clase, texto, etiquetaImagen) {
-                var s = document.createElement('span');
-                s.className = clase;
-                s.textContent = texto || '';
-                if (etiquetaImagen) {
+            function el(etiqueta, clase, texto) {
+                var n = document.createElement(etiqueta);
+                if (clase) n.className = clase;
+                if (texto != null) n.textContent = texto;
+                return n;
+            }
+
+            function emoji(caracter, etiqueta) {
+                var s = el('span', 'emoji', caracter);
+                if (etiqueta) {
                     s.setAttribute('role', 'img');
-                    s.setAttribute('aria-label', etiquetaImagen);
+                    s.setAttribute('aria-label', etiqueta);
+                } else {
+                    s.setAttribute('aria-hidden', 'true');
                 }
                 return s;
             }
 
-            function crearFiltro(categoria) {
-                var b = document.createElement('button');
-                b.className = 'filter-btn';
-                b.dataset.filter = categoria.id;
-                b.setAttribute('aria-pressed', 'false');
-                if (categoria.icon) {
-                    b.appendChild(crearSpan('', categoria.icon, categoria.label));
-                    b.appendChild(document.createTextNode(' '));
-                }
-                b.appendChild(document.createTextNode(categoria.label || categoria.id));
-                return b;
+            function capitalizar(t) {
+                t = String(t || '').trim().replace(/\.$/, '');
+                return t.charAt(0).toUpperCase() + t.slice(1);
             }
 
-            function conectarFiltros() {
-                var botones = filtros.querySelectorAll('.filter-btn');
-                var tarjetas = lista.querySelectorAll('.game-card');
+            // "words-05.json" -> "5"; "words-13-14.json" -> "13-14"
+            function unidadDe(juego) {
+                if (juego.unit) return String(juego.unit);
+                var m = /words-(\d+(?:-\d+)?)\.json/.exec(juego.href || '');
+                if (!m) return juego.category === 'ciencia' ? 'science' : 'otros';
+                return m[1].split('-').map(function (n) { return String(parseInt(n, 10)); }).join('-');
+            }
 
-                botones.forEach(function(btn) {
-                    btn.addEventListener('click', function() {
-                        var filtro = btn.dataset.filter;
+            // Para ordenar de la más reciente a la más antigua
+            function numeroDe(clave) {
+                var n = parseInt(clave, 10);
+                return isNaN(n) ? -1 : n;
+            }
 
-                        botones.forEach(function(b) {
-                            b.classList.remove('active');
-                            b.setAttribute('aria-pressed', 'false');
+            function tipoDe(juego) {
+                if (juego.category === 'vocabulario' || /^vocabulario\.html/.test(juego.href)) {
+                    return { texto: 'Tarjetas', icono: '🃏', color: 'amber' };
+                }
+                return { texto: 'Trivia', icono: '🎧', color: 'sky' };
+            }
+
+            function estrellasDe(pct) {
+                if (pct == null) return 0;
+                if (pct >= 90) return 3;
+                if (pct >= 70) return 2;
+                return 1;
+            }
+
+            function crearBotonJuego(juego, progreso, ultimo, subtitulo) {
+                var tipo = tipoDe(juego);
+                var a = el('a', 'game-card ' + tipo.color);
+                a.href = juego.href;
+
+                a.appendChild(emoji(tipo.icono)).classList.add('icono');
+
+                var nombre = el('span', 'nombre');
+                nombre.appendChild(el('strong', '', juego.label || tipo.texto));
+                if (subtitulo) nombre.appendChild(el('small', '', subtitulo));
+                a.appendChild(nombre);
+
+                var p = progreso[juego.href];
+                var n = estrellasDe(p && p.pct);
+                var etiqueta = (juego.label || tipo.texto) + (subtitulo ? ', ' + subtitulo : '');
+                if (n > 0) {
+                    var est = el('span', 'estrellas');
+                    est.setAttribute('aria-hidden', 'true');
+                    for (var i = 0; i < 3; i++) {
+                        est.appendChild(el('span', i < n ? '' : 'apagada', '★'));
+                    }
+                    a.appendChild(est);
+                    etiqueta += ', ' + n + ' de 3 estrellas';
+                }
+                if (juego.href === ultimo) {
+                    a.appendChild(el('span', 'sigue-aqui', 'Sigue aquí'));
+                    etiqueta += ', el último que jugaste';
+                }
+                a.setAttribute('aria-label', etiqueta);
+                return a;
+            }
+
+            function agrupar(juegos, info) {
+                var grupos = {};
+                var orden = [];
+                juegos.forEach(function (j) {
+                    var clave = unidadDe(j);
+                    if (!grupos[clave]) {
+                        var meta = info[clave] || {};
+                        var esCiencia = meta.subject === 'ciencia' || j.category === 'ciencia';
+                        var titulo = meta.title ||
+                            (clave === 'science' ? 'Science' :
+                             clave.indexOf('-') !== -1 ? 'Unidades ' + clave.replace('-', '–') :
+                             'Unidad ' + clave);
+                        var icono = meta.icon || (j.icon && j.icon !== '🎯' ? j.icon : '📘');
+                        grupos[clave] = {
+                            clave: clave,
+                            titulo: titulo,
+                            icono: icono,
+                            tema: capitalizar(meta.topic || j.desc),
+                            materia: esCiencia ? 'ciencia' : 'ingles',
+                            juegos: []
+                        };
+                        orden.push(clave);
+                    }
+                    grupos[clave].juegos.push(j);
+                });
+
+                // Inglés primero, de la unidad más reciente a la más antigua; ciencia al final
+                return orden.map(function (c) { return grupos[c]; }).sort(function (a, b) {
+                    if (a.materia !== b.materia) return a.materia === 'ingles' ? -1 : 1;
+                    return numeroDe(b.clave) - numeroDe(a.clave);
+                });
+            }
+
+            function pintarUnidades(grupos, progreso, ultimo) {
+                var frag = document.createDocumentFragment();
+                grupos.forEach(function (g) {
+                    var li = el('li', 'unidad pegatina' + (g.materia === 'ciencia' ? ' ciencia' : ''));
+                    li.dataset.materia = g.materia;
+
+                    var cabeza = el('div', 'cabeza');
+                    cabeza.appendChild(emoji(g.icono)).classList.add('baldosa');
+                    var textos = el('div');
+                    textos.appendChild(el('h3', '', g.titulo));
+                    textos.appendChild(el('p', 'tema', g.tema));
+                    cabeza.appendChild(textos);
+                    li.appendChild(cabeza);
+
+                    var ul = el('ul', 'juegos');
+                    var pendientes = 0;
+                    g.juegos.forEach(function (j) {
+                        var item = el('li');
+                        item.appendChild(crearBotonJuego(j, progreso, ultimo));
+                        ul.appendChild(item);
+                        var p = progreso[j.href];
+                        if (p && p.pendientes) pendientes += p.pendientes;
+                    });
+                    li.appendChild(ul);
+
+                    if (pendientes > 0) {
+                        var aviso = el('p', 'por-repasar');
+                        aviso.appendChild(emoji('📝'));
+                        aviso.appendChild(document.createTextNode(
+                            pendientes === 1 ? ' 1 palabra por repasar' : ' ' + pendientes + ' palabras por repasar'));
+                        li.appendChild(aviso);
+                    }
+                    frag.appendChild(li);
+                });
+                elUnidades.appendChild(frag);
+            }
+
+            function pintarExamen(examen, juegos, grupos, progreso, ultimo) {
+                if (!examen || !examen.date || !Array.isArray(examen.hrefs)) return;
+
+                var partes = String(examen.date).split('-').map(Number);
+                var fecha = new Date(partes[0], partes[1] - 1, partes[2]);
+                if (isNaN(fecha)) return;
+                var hoy = new Date();
+                hoy.setHours(0, 0, 0, 0);
+                var dias = Math.round((fecha - hoy) / 86400000);
+                if (dias < 0) return; // ya pasó: no se muestra
+
+                var cuenta = dias === 0 ? '¡Es hoy!' : dias === 1 ? 'Es mañana' : 'Faltan ' + dias + ' días';
+                document.getElementById('examen-cuenta').textContent = cuenta;
+                document.getElementById('examen-titulo').textContent = examen.title || 'Mi próximo examen';
+                document.getElementById('examen-fecha').textContent =
+                    capitalizar(fecha.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }));
+
+                var lista = document.getElementById('examen-juegos');
+                examen.hrefs.forEach(function (href) {
+                    var j = juegos.filter(function (x) { return x.href === href; })[0];
+                    if (!j) return;
+                    var clave = unidadDe(j);
+                    var g = grupos.filter(function (x) { return x.clave === clave; })[0];
+                    var li = el('li');
+                    li.appendChild(crearBotonJuego(j, progreso, ultimo, g ? g.titulo : ''));
+                    lista.appendChild(li);
+                });
+                if (lista.children.length) document.getElementById('examen').hidden = false;
+            }
+
+            function pintarFiltros(grupos) {
+                var materias = [];
+                grupos.forEach(function (g) {
+                    if (materias.indexOf(g.materia) === -1) materias.push(g.materia);
+                });
+                if (materias.length < 2) return; // un filtro con una sola opción no filtra nada
+
+                ['todo'].concat(materias).forEach(function (m) {
+                    var b = el('button', 'filtro', m === 'todo' ? 'Todo' : MATERIAS[m]);
+                    b.type = 'button';
+                    b.dataset.materia = m;
+                    b.setAttribute('aria-pressed', m === 'todo' ? 'true' : 'false');
+                    b.addEventListener('click', function () {
+                        elFiltros.querySelectorAll('.filtro').forEach(function (x) {
+                            x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
                         });
-                        btn.classList.add('active');
-                        btn.setAttribute('aria-pressed', 'true');
-
-                        tarjetas.forEach(function(card) {
-                            if (filtro === 'all' || card.dataset.category === filtro) {
-                                card.classList.remove('hidden');
-                            } else {
-                                card.classList.add('hidden');
-                            }
+                        elUnidades.querySelectorAll('.unidad').forEach(function (u) {
+                            u.hidden = !(m === 'todo' || u.dataset.materia === m);
                         });
                     });
+                    elFiltros.appendChild(b);
                 });
+                elFiltros.hidden = false;
             }
 
             function pintar(datos) {
                 var juegos = Array.isArray(datos) ? datos : datos.games;
                 if (Array.isArray(juegos)) {
-                    juegos = juegos.filter(function(j) {
-                        return CATEGORIAS_OCULTAS.indexOf(j.category) === -1;
+                    juegos = juegos.filter(function (j) {
+                        return j && j.href && CATEGORIAS_OCULTAS.indexOf(j.category) === -1;
                     });
                 }
                 if (!Array.isArray(juegos) || juegos.length === 0) {
                     throw new Error('units.json no trae un array "games" con contenido.');
                 }
 
-                // Solo se muestran filtros de categorías que tienen algún juego:
-                // un filtro vacío deja la pantalla en blanco sin explicar por qué.
-                var usadas = {};
-                juegos.forEach(function(j) { usadas[j.category] = true; });
+                var progreso = leerLocal(CLAVE_PROGRESO, {}) || {};
+                var ultimo = leerLocal(CLAVE_ULTIMO, null);
+                var grupos = agrupar(juegos, (datos && datos.units) || {});
 
-                ((datos && datos.categories) || [])
-                    .filter(function(c) { return usadas[c.id]; })
-                    .forEach(function(c) { filtros.appendChild(crearFiltro(c)); });
-
-                var fragmento = document.createDocumentFragment();
-                juegos.forEach(function(j, i) { fragmento.appendChild(crearTarjeta(j, i)); });
-                lista.appendChild(fragmento);
-
-                conectarFiltros();
+                pintarExamen(datos && datos.exam, juegos, grupos, progreso, ultimo);
+                pintarFiltros(grupos);
+                pintarUnidades(grupos, progreso, ultimo);
             }
 
             fetch('units.json', { cache: 'no-cache' })
-                .then(function(r) {
-                    if (!r.ok) { throw new Error('HTTP ' + r.status); }
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
                     return r.json();
                 })
                 .then(pintar)
-                .catch(function(err) {
+                .catch(function (err) {
                     console.error('No se pudo cargar units.json:', err);
-                    mostrarError();
+                    document.getElementById('aviso-error').hidden = false;
                 });
         })();
     </script>

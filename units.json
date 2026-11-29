@@ -1,5 +1,59 @@
 {
   "schemaVersion": 1,
+  "exam": {
+    "title": "Examen del 3er trimestre",
+    "date": "2026-12-07",
+    "hrefs": [
+      "vocabulario-unidad.html?data=words-13-14.json",
+      "vocabulario-unidad.html?data=words-15-17.json"
+    ]
+  },
+  "units": {
+    "1": {
+      "icon": "⚽",
+      "topic": "Deportes, eventos y sentimientos"
+    },
+    "2": {
+      "icon": "🌿",
+      "topic": "Acciones, naturaleza y palabras con -ing"
+    },
+    "5": {
+      "icon": "🐞",
+      "topic": "Insectos, adjetivos y el mundo que nos rodea"
+    },
+    "7": {
+      "icon": "🪐",
+      "topic": "Planetas, el espacio y viajes"
+    },
+    "8": {
+      "icon": "♻️",
+      "topic": "Cuidar el planeta, objetos y comida"
+    },
+    "10": {
+      "icon": "🚑",
+      "topic": "Transporte, energía y materiales"
+    },
+    "11": {
+      "icon": "🎸",
+      "topic": "Instrumentos, música y profesiones"
+    },
+    "13-14": {
+      "title": "Unidades 13–14",
+      "icon": "⚙️",
+      "topic": "Inventos, máquinas simples, sufijos -ful/-less y adverbios"
+    },
+    "15-17": {
+      "title": "Unidades 15–17",
+      "icon": "🌻",
+      "topic": "Plantas, medidas, comunidad y direcciones"
+    },
+    "science": {
+      "title": "Science",
+      "icon": "🔬",
+      "topic": "Los sentidos, el cuerpo, la comida y los dientes",
+      "subject": "ciencia"
+    }
+  },
   "categories": [
     {
       "id": "trivia",
@@ -63,7 +117,8 @@
       "count": "36 palabras",
       "theme": "amber",
       "recommended": true,
-      "ariaLabel": "Jugar Flashcards Unit 5: voltea tarjetas y aprende vocabulario con emojis"
+      "ariaLabel": "Jugar Flashcards Unit 5: voltea tarjetas y aprende vocabulario con emojis",
+      "unit": "5"
     },
     {
       "title": "Trivia – Unit 5",
@@ -135,7 +190,9 @@
       "badge": "Ciencia",
       "count": "50 palabras",
       "theme": "green",
-      "ariaLabel": "Jugar Vocabulario Science: sentidos, cuerpo y nutrición"
+      "ariaLabel": "Jugar Vocabulario Science: sentidos, cuerpo y nutrición",
+      "unit": "science",
+      "label": "Sentidos y cuerpo"
     },
     {
       "title": "Trivia – Science",
@@ -147,7 +204,9 @@
       "badge": "Ciencia",
       "count": "55 palabras",
       "theme": "green",
-      "ariaLabel": "Jugar Trivia Science: comida, cuerpo y verbos"
+      "ariaLabel": "Jugar Trivia Science: comida, cuerpo y verbos",
+      "unit": "science",
+      "label": "Comida y verbos"
     },
     {
       "title": "Adivinanzas – Unit 5",

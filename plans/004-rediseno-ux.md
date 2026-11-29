@@ -59,6 +59,36 @@ siendo para niños. "Moderno" aquí no quiere decir sobrio ni editorial. Quiere 
   - **Verificado en Chromium** con una partida simulada en las tres trivias (acierto,
     fallo y doble fallo, resumen, repaso y reinicio), además del verificador del
     repo.
+- **Fase 2 completa, salvo el bot (punto 7).** Menú nuevo en `index.html`:
+  - **"Mi próximo examen"** arriba, desde el bloque `exam` de `units.json`: cuenta
+    atrás ("Faltan 8 días"), fecha y los dos juegos del temario. Se oculta solo
+    cuando pasa la fecha.
+  - **Agrupado por unidad**, de la más reciente a la más antigua, con Science al
+    final. Cada unidad es una tarjeta "pegatina" con su emoji, su tema y un botón
+    por juego (🎧 Trivia en sky, 🃏 Tarjetas en amber). Los iconos y temas salen de
+    un bloque `units` nuevo; una unidad que publique el bot y no esté ahí se pinta
+    igual, como "Unidad N" con su descripción.
+  - **Filtros por materia**: Todo / Inglés / Ciencia.
+  - **Progreso local**: las trivias guardan la mejor nota a la primera y las
+    palabras pendientes. El menú pinta estrellas (90 % o más, tres; 70 % o más,
+    dos; si no, una), "Sigue aquí" en el último juego abierto y "N palabras por
+    repasar". Con `localStorage` bloqueado todo sigue funcionando.
+  - **Fuera**: las estrellas flotantes, "Escucha → Aprende → Juega", el pie para el
+    desarrollador y Tailwind en el menú (ya no hacía falta). Se añadió un favicon
+    en todas las páginas.
+  - **Dirección visual de §4**: papel `#FFF8EC` con trama de puntos, azul tinta
+    `#1E3A8A`, Baloo 2 en títulos, Noto Color Emoji, sombras duras teñidas que se
+    hunden al pulsar.
+  - **Desviación del plan**: en vez de filas con scroll horizontal, las unidades van
+    en una columna en el móvil y en dos en escritorio. Un niño no adivina que una
+    fila se desliza. La página pasa de 4.371 px a unos 3.000 px de alto en 390 px.
+  - **Pendiente, punto 7**: las mayúsculas de las descripciones y el uso de "Unidad"
+    ya se arreglan en el menú (capitaliza y titula a partir de la unidad), así que
+    cambiar el bot ya no es urgente. Solo serviría para que los `words-NN.json`
+    nuevos lleven el subtítulo bien escrito.
+  - **Verificado en Chromium**: orden, examen, filtros, una partida completa que
+    guarda estrellas y "Sigue aquí", y `localStorage` bloqueado; más el verificador
+    del repo, incluida la guardia de regresión del hover.
 
 ---
 
@@ -84,18 +114,18 @@ La página parece una plantilla porque **lo es en tres capas**:
 
 | # | Problema | Evidencia | Gravedad |
 |---|---|---|---|
-| M1 | Degradado morado-azul de plantilla y estrellas flotando como relleno | `index.html:26`, `.floating-shape` | Alta (identidad) |
-| M2 | Rejilla de 3 columnas iguales con tarjetas indistinguibles; 7 de 13 usan 🎯 | captura de escritorio | Alta |
-| M3 | Orden arbitrario y sin agrupar por unidad; el examen próximo no se distingue del resto | `units.json` en orden de inserción | Alta |
-| M4 | "Escucha → Aprende → Juega" parecen botones pero son `<div>` sin acción. Ocupan el primer pantallazo para nada. | `index.html:430-434` | Media |
-| M5 | Los filtros mezclan **tipo** de juego (Trivia, Juego, Vocabulario) con **materia** (Ciencia). "Juego" no dice nada: todo es un juego. | barra de filtros | Media |
-| M6 | En el móvil: 13 tarjetas apiladas = **4.371 px de scroll** para encontrar una | captura de 390 px | Alta |
-| M7 | Los textos mezclan idiomas y estilos: "Unit 5" / "Unidades 13–14", descripciones del bot en minúscula ("adjetivos, colores, animales."), "Flashcards" | `units.json` | Media |
-| M8 | La pastilla de categoría repite lo que ya dice el filtro, y el contador "52 palabras" no ayuda a un niño | cada tarjeta | Baja |
-| M9 | El pie de página habla al desarrollador: "Abre cualquier juego… directamente desde los archivos" | `index.html:462` | Baja |
-| M10 | Los emoji dependen del sistema: 🃏 sale como un contorno negro en Linux/Windows y la marca cambia según el dispositivo | captura, filtro "Juego" | Media |
-| M11 | No hay progreso visible: ni estrellas, ni "jugado", ni "sigue aquí" | — | Alta |
-| M12 | No hay favicon | `<head>` | Baja |
+| M1 | ~~Degradado morado-azul de plantilla y estrellas flotando como relleno~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
+| M2 | ~~Rejilla de 3 columnas iguales con tarjetas indistinguibles; 7 de 13 usan 🎯~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
+| M3 | ~~Orden arbitrario y sin agrupar por unidad; el examen próximo no se distingue del resto~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
+| M4 | ~~"Escucha → Aprende → Juega" parecen botones pero son `<div>` sin acción. Ocupan el primer pantallazo para nada.~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
+| M5 | ~~Los filtros mezclan **tipo** de juego (Trivia, Juego, Vocabulario) con **materia** (Ciencia). "Juego" no dice nada: todo es un juego.~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
+| M6 | ~~En el móvil: 13 tarjetas apiladas = **4.371 px de scroll** para encontrar una~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
+| M7 | ~~Textos que mezclan idiomas y descripciones en minúscula.~~ **Resuelto en el menú**: titula por unidad y capitaliza. El bot sigue escribiéndolos igual (fase 2.7). | — | Hecho (menú) |
+| M8 | ~~Pastilla de categoría y contador de palabras redundantes.~~ **Resuelto**: el menú nuevo no los muestra. | — | Hecho |
+| M9 | ~~El pie de página habla al desarrollador: "Abre cualquier juego… directamente desde los archivos"~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
+| M10 | ~~Los emoji dependen del sistema: 🃏 sale como un contorno negro en Linux/Windows y la marca cambia según el dispositivo~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
+| M11 | ~~No hay progreso visible: ni estrellas, ni "jugado", ni "sigue aquí"~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
+| M12 | ~~No hay favicon~~ **Resuelto** en la fase 2 (§0). | — | Hecho |
 
 ## 3. Hallazgos de los juegos
 
@@ -139,7 +169,9 @@ Que siga siendo para niños, pero con personalidad propia y sin pinta de plantil
 
 - **Fondo.** Fuera el degradado #667eea→#764ba2. En su lugar, un papel cálido
   (`#FFF8EC`) con una trama de puntos muy suave, como una libreta, y un solo color
-  de marca intenso: un azul tinta o un naranja mandarina, a decidir. Los colores
+  de marca intenso: **azul tinta** (decidido). Punto de partida: `#1E3A8A` como
+  color principal, `#14275E` para la sombra dura y `#DBE4FF` como tinte claro; se
+  ajustan a ojo en la fase 2 contra el papel `#FFF8EC`. Los colores
   por tipo de juego (amber, sky, green) se quedan como acentos **con significado**:
   un color = un tipo de juego, siempre.
 - **Tarjetas "pegatina".** Fondo de color plano, borde de 2–3 px oscuro y una
@@ -147,7 +179,7 @@ Que siga siendo para niños, pero con personalidad propia y sin pinta de plantil
   que al pulsar se hunde. Se nota "botón de juego" sin brillo genérico. Las sombras
   van teñidas del color de cada tarjeta, nunca negras.
 - **Tipografía.** Nunito se queda para el texto. Para los títulos se añade una display
-  redonda con más carácter, cargada también por `<link>`: **Baloo 2** o **Fredoka**. Se usa la
+  redonda con más carácter, cargada también por `<link>`: **Baloo 2** (decidido). Se usa la
   jerarquía 500/600/800 en vez de 900 en todo, con `text-wrap: balance` en los títulos.
 - **Emoji consistentes.** Se carga **Noto Color Emoji** por Google Fonts y va primero en
   `font-family` de los iconos. Así se ve igual en Windows, Linux, Android e iPad, y se
@@ -174,7 +206,7 @@ que antes se haga la fase 4.
    Que el confeti sea más o menos abundante según el resultado queda para la pasada
    de carril 1. (J2, J8)
 
-### Fase 2 — Menú nuevo (`index.html` + un campo en `units.json`)
+### Fase 2 — Menú nuevo ✅ hecha salvo el punto 7 (ver §0)
 
 1. **Arriba, "Mi próximo examen"**: una tarjeta grande con la fecha y los juegos del
    temario. Sale de un bloque opcional `"exam"` en `units.json`
@@ -205,11 +237,13 @@ que antes se haga la fase 4.
    - *Recordar*: español → inglés, con opciones en inglés.
    - *Escribir*: se ve el emoji y el español, y se teclea la palabra inglesa. Acepta
      mayúsculas y espacios, y da pistas letra a letra. Es el más cercano al examen. (J5)
-4. **Audio.** Que se escuche solo al cambiar de palabra (tras la primera interacción)
-   y quitar el bloqueo de opciones. Si se quiere mantener "escucha primero", que el
-   botón 🔊 sea grande y explícito, y las opciones se vean activas pero tapadas, no
-   grises. Usar `speechSynthesis` con voz `en-US` como primera opción y dejar el
-   endpoint de Translate solo como reserva. (J6, J9)
+4. **Audio. Se mantiene "escucha primero"** (decidido): oír la palabra es parte del
+   objetivo, así que hay que tocar para escucharla antes de poder responder, y no
+   hay reproducción automática. Lo que cambia es cómo se ve: un botón 🔊 grande y
+   explícito, y las opciones visibles pero "tapadas" (con un candado o una cortina
+   del color de marca), no grises como si estuvieran rotas. Usar `speechSynthesis`
+   con voz `en-US` como primera opción y dejar el endpoint de Translate solo como
+   reserva. (J6, J9)
 5. En escritorio, la tarjeta y las opciones ocupan la altura útil, con la cabecera
    compacta en una sola línea. (J10)
 6. **Nuevo juego de emparejar, pensado para el móvil** (sustituye a Parejas). La
@@ -256,9 +290,11 @@ que antes se haga la fase 4.
 - Enlaces legales, banner de cookies, `og:image`: no aplican a una web familiar sin
   cuentas ni rastreo.
 
-## 7. Decisiones que necesito de ti antes de la fase 2
+## 7. Decisiones tomadas (antes de la fase 2)
 
-1. **Color de marca:** azul tinta o naranja mandarina.
-2. **Fuente de títulos:** Baloo 2 (más redonda y gordita) o Fredoka (más geométrica).
-3. **"Escucha primero":** ¿se mantiene la obligación de oír la palabra antes de
-   responder, o el audio pasa a ser automático y opcional?
+1. **Color de marca: azul tinta.** Detalle de tonos en §4.
+2. **Fuente de títulos: Baloo 2.** Se carga por `<link>` de Google Fonts junto a
+   Nunito, que sigue para el texto.
+3. **"Escucha primero": se mantiene.** Hay que oír la palabra antes de responder,
+   porque el objetivo incluye la pronunciación. La fase 3.4 solo cambia cómo se
+   ve el bloqueo, no la regla.
