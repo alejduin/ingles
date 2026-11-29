@@ -18,6 +18,8 @@ A suite of interactive, client-side web applications designed to help Spanish-sp
 | **Science · Sentidos y cuerpo** | [`vocabulario-unidad.html?data=words-science-cuerpo.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-science-cuerpo.json) | Reusable multiple-choice quiz | Science: Senses, Organ Systems, Food/Nutrients, Teeth (50 words) |
 | **Science · Comida y verbos** | [`vocabulario-unidad.html?data=words-science-comida.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-science-comida.json) | Reusable multiple-choice quiz | Science: Food/Body, Teeth, Action Verbs, Adjectives (55 words) |
 
+Every word-quiz entry also gets a **Unir** (matching) button in the menu: [`emparejar.html?data=words-NN.json`](https://alejduin.github.io/ingles/emparejar.html?data=words-05.json), same JSON, nothing to add to `units.json`.
+
 The old `vocabulario-science.html` and `triviaScience.html` are now one-line redirects to the two Science entries above, so bookmarks keep working.
 
 ## How to Use
@@ -36,6 +38,7 @@ The old `vocabulario-science.html` and `triviaScience.html` are now one-line red
   - Wrong options come **from the same category** when it has enough words, so the question can't be solved by elimination.
   - Only first-try answers score (a hint counts as a miss). The end screen shows "X de N a la primera", lists the missed words and offers a review round with only those.
   - Audio: the system's `en-US` voice (`speechSynthesis`) first; Google Translate TTS only if the device has no English voice.
+- **Unir** (`emparejar.html`): two columns, English | Spanish. Tap a word on each side to join them; tapping an English word also speaks it. Rounds of 5–6 pairs (split evenly, so no tiny last round) that fit a 390 px phone without scrolling. A wrong pair shakes and that English word goes to the end-of-round list. Round progress is saved; on return it asks "¿Seguimos?". It records only the star score, not "words to review", so the menu doesn't count the same words twice.
 - **Progress** is saved per device in `localStorage` (`ingles:progreso`, `ingles:ultimo`). The menu turns it into stars (best first-try score: 90 %+ three, 70 %+ two, otherwise one), a "Sigue aquí" tag on the last game opened, and a "palabras por repasar" counter. If storage is blocked the games and menu still work.
 
 ## Tech Stack
@@ -129,6 +132,7 @@ ingles/
 ├── vocabulario.html              # Flashcards Unit 5 (Chart.js dashboard)
 ├── trivia.html                   # Reusable riddle quiz, reads ?data=<file>.json
 ├── vocabulario-unidad.html       # Reusable word quiz, reads ?data=<file>.json
+├── emparejar.html                # Reusable matching game, same words-*.json
 ├── words-01.json                 # Unit 1 vocabulary
 ├── words-02.json                 # Unit 2 vocabulary
 ├── words-05.json                 # Unit 5 vocabulary
@@ -183,7 +187,7 @@ Notes:
 - Hidden categories (`CATEGORIAS_OCULTAS` in `index.html`, today `adivinanzas`) are filtered out in the page, not in the JSON, because the bot rewrites the JSON.
 - Adding a unit end to end = write `words-NN.json`, then append one entry to `games`. Nothing else.
 
-### The two reusable pages
+### The reusable pages
 
 Both read their content from an external JSON chosen with `?data=`, so a new unit means a new JSON file, never a new HTML file.
 
@@ -191,8 +195,9 @@ Both read their content from an external JSON chosen with `?data=`, so a new uni
 |------|----------|------------|
 | `vocabulario-unidad.html` | Translate a single English word into Spanish | `words-NN.json` |
 | `trivia.html` | Read an English clue and pick what it describes | `riddles-NN.json` |
+| `emparejar.html` | Match English and Spanish words in two columns | `words-NN.json` (the same files as the word quiz) |
 
-They exercise different skills. The word quiz drills vocabulary recall; the riddle quiz drills reading comprehension, since the answer is only reachable by understanding a whole sentence. Keep them separate rather than merging them.
+They exercise different skills. The word quiz drills vocabulary recall; the riddle quiz drills reading comprehension, since the answer is only reachable by understanding a whole sentence. Keep them separate rather than merging them. `emparejar.html` reuses the word-quiz data on purpose: same words, a different, faster exercise. The menu adds its button automatically next to each `vocabulario-unidad.html` entry.
 
 Both accept `?theme=` to override the palette (`sky`, `amber`, `emerald`, `violet`, `rose`).
 

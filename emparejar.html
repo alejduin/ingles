@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Necesario para el TTS de reserva de Google: /translate_tts responde 404
+         si la petición trae un Referer con dominio externo (anti-hotlinking). -->
+    <meta name="referrer" content="no-referrer">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231E3A8A'/><text x='50' y='70' font-size='58' text-anchor='middle'>🔗</text></svg>">
+    <title>Unir: English Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;900&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+    <script>
+        // --- TEMAS DE COLOR ---
+        // Se elige con "meta.theme" en el JSON, igual que en la trivia.
+        const THEMES = {
+            sky:     { light: '#e0f2fe', DEFAULT: '#0ea5e9', dark: '#0284c7', bg: '#f0f9ff' },
+            amber:   { light: '#fef3c7', DEFAULT: '#f59e0b', dark: '#b45309', bg: '#fffbeb' },
+            emerald: { light: '#d1fae5', DEFAULT: '#10b981', dark: '#047857', bg: '#ecfdf5' },
+            violet:  { light: '#ede9fe', DEFAULT: '#8b5cf6', dark: '#6d28d9', bg: '#f5f3ff' },
+            rose:    { light: '#ffe4e6', DEFAULT: '#f43f5e', dark: '#be123c', bg: '#fff1f2' }
+        };
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['"Baloo 2"', 'Nunito', 'sans-serif']
+                    },
+                    colors: {
+                        brand: {
+                            light: 'var(--brand-light)',
+                            DEFAULT: 'var(--brand)',
+                            dark: 'var(--brand-dark)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --brand-light: #e0f2fe;
+            --brand: #0ea5e9;
+            --brand-dark: #0284c7;
+            --brand-bg: #f0f9ff;
+        }
+        body { background-color: var(--brand-bg); }
+        .emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; font-weight: 400; }
+
+        /* ---------------------------------------------------- tablero */
+        .tablero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 12px;
+        }
+        .columna { display: flex; flex-direction: column; gap: 10px; }
+        .columna-titulo {
+            font-weight: 900;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .ficha {
+            min-height: 60px;
+            padding: 8px 10px;
+            border: 2.5px solid #cbd5e1;
+            border-radius: 16px;
+            background: #fff;
+            color: #1e293b;
+            font-weight: 800;
+            font-size: 1.125rem;      /* 18px: nunca por debajo de 16 */
+            line-height: 1.2;
+            text-align: center;
+            overflow-wrap: anywhere;  /* las traducciones largas saltan de línea, no se cortan */
+            box-shadow: 0 3px 0 #cbd5e1;
+            cursor: pointer;
+            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease-out;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .ficha[lang="en"] { color: var(--brand-dark); }
+        .ficha:active:not(:disabled) { transform: scale(0.97); }
+        @media (hover: hover) and (pointer: fine) {
+            .ficha:hover:not(:disabled) { border-color: var(--brand); }
+        }
+        .ficha:focus-visible { outline: 4px solid var(--brand); outline-offset: 2px; }
+
+        /* Elegida: espera a su pareja */
+        .ficha.elegida {
+            background: var(--brand-light);
+            border-color: var(--brand-dark);
+            box-shadow: 0 3px 0 var(--brand-dark);
+        }
+        /* Unida: se queda en su sitio (el tablero no salta) pero ya no se toca */
+        .ficha.unida,
+        .ficha.unida:disabled {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #15803d;
+            box-shadow: none;
+            cursor: default;
+        }
+        .ficha.mal {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #b91c1c;
+            animation: sacudir 300ms ease-out both;
+        }
+        @keyframes sacudir {
+            20%, 60% { transform: translateX(-4px); }
+            40%, 80% { transform: translateX(4px); }
+        }
+
+        /* Modal */
+        .modal-enter { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .text-glow {
+            text-shadow: 0 0 20px rgba(250, 204, 21, 0.6), 0 0 40px rgba(250, 204, 21, 0.4);
+        }
+
+        /* Menos movimiento: se queda el color, que es lo que dice si acertó */
+        @media (prefers-reduced-motion: reduce) {
+            .ficha.mal      { animation: none; }
+            .ficha          { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+            .ficha:active:not(:disabled) { transform: none; }
+            .modal-enter    { animation: fadeInReduced 200ms ease-out both; }
+        }
+        @keyframes fadeInReduced {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        /* Celebración: la misma que en la trivia */
+        .confetti-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            top: 0;
+            line-height: 1;
+            will-change: transform, opacity;
+        }
+        .confetti-paper {
+            width: 10px;
+            height: 14px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center py-4 px-4">
+
+    <!-- Unir: dos columnas (inglés | español). Se toca una palabra de cada lado
+         para juntarlas. Lee el mismo words-NN.json que la trivia. -->
+
+    <header class="mb-3 w-full max-w-2xl">
+        <nav class="flex items-center gap-3 mb-3" aria-label="Navegación">
+            <a href="index.html" class="shrink-0 inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-black text-lg shadow-sm hover:border-brand hover:text-brand-dark transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                ← Menú
+            </a>
+            <h1 id="page-title" class="flex-1 min-w-0 font-display text-2xl md:text-3xl font-extrabold text-brand-dark leading-tight break-words">Unir</h1>
+        </nav>
+
+        <div class="flex items-center gap-4 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200">
+            <span id="ronda-texto" class="shrink-0 font-black text-brand-dark bg-brand-light px-3 py-1 rounded-full">Ronda 1</span>
+            <div class="flex-grow bg-slate-100 rounded-full h-3 overflow-hidden" aria-hidden="true">
+                <div id="progress-bar" class="bg-brand h-full transition-[width] duration-300 ease-out" style="width: 0%;"></div>
+            </div>
+            <div class="shrink-0 text-lg font-bold text-slate-700">
+                <span class="emoji" aria-hidden="true">🔗</span>
+                <span id="unidas" class="text-brand-dark text-xl">0</span> / <span id="total">0</span>
+                <span class="sr-only">parejas unidas</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="w-full max-w-2xl flex-grow flex flex-col">
+        <p id="instruccion" class="text-center font-bold text-slate-600 mb-3" aria-live="polite">
+            Toca una palabra de cada lado para unirlas
+        </p>
+        <div class="tablero">
+            <div class="columna" id="col-en" role="group" aria-labelledby="titulo-en">
+                <h2 id="titulo-en" class="columna-titulo">English</h2>
+            </div>
+            <div class="columna" id="col-es" role="group" aria-labelledby="titulo-es">
+                <h2 id="titulo-es" class="columna-titulo">Español</h2>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pantalla de error de carga -->
+    <div id="load-error" class="hidden fixed inset-0 bg-slate-900/80 flex-col items-center justify-center z-50 p-4">
+        <div class="modal-enter text-center max-w-xl w-full bg-white rounded-3xl p-8 shadow-2xl">
+            <div class="emoji text-6xl mb-4">😕</div>
+            <h2 class="text-2xl font-black text-slate-800 mb-3">No pude cargar el vocabulario</h2>
+            <p id="load-error-detail" class="text-slate-600 mb-6 text-sm break-words"></p>
+            <div class="text-left bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm text-slate-600">
+                <p class="font-bold mb-2">Posibles causas:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>El archivo indicado en <code class="bg-slate-200 px-1 rounded">?data=</code> no existe o tiene otro nombre.</li>
+                    <li>El JSON tiene un error de sintaxis (una coma de más, comillas faltantes).</li>
+                    <li>Abriste la página con doble clic (<code class="bg-slate-200 px-1 rounded">file://</code>). El navegador bloquea la lectura de archivos locales: usa un servidor, por ejemplo <code class="bg-slate-200 px-1 rounded">python3 -m http.server</code>.</li>
+                </ul>
+            </div>
+            <a href="index.html" class="mt-6 inline-flex items-center min-h-[48px] px-4 text-slate-500 font-bold text-lg underline underline-offset-4">← Volver al menú</a>
+        </div>
+    </div>
+
+    <!-- Fin de ronda / fin de partida / ¿seguimos? -->
+    <div id="win-modal" class="fixed inset-0 bg-slate-900/80 hidden flex-col items-center justify-center z-50 p-4">
+        <div class="modal-enter text-center flex flex-col items-center max-w-2xl w-full max-h-[90dvh] overflow-y-auto bg-white rounded-3xl p-8 md:p-12 shadow-2xl relative">
+            <h2 id="win-title" class="text-4xl sm:text-5xl md:text-7xl font-black text-yellow-400 mb-6 text-glow tracking-wide uppercase" style="-webkit-text-stroke: 2px #b45309;">
+                ¡Excelente!
+            </h2>
+            <p id="win-summary" class="text-xl text-slate-600 font-bold mb-6"></p>
+
+            <div id="win-review" class="hidden w-full mb-6">
+                <h3 id="win-review-title" class="text-lg font-black text-slate-700 mb-3">Repasa estas palabras</h3>
+                <ul id="win-review-list" class="grid gap-2 text-left max-h-60 overflow-y-auto"></ul>
+            </div>
+
+            <div id="win-botones" class="flex flex-col md:flex-row gap-3 w-full md:w-auto"></div>
+
+            <a href="index.html" class="mt-5 inline-flex items-center min-h-[48px] px-4 text-slate-500 font-bold text-lg underline underline-offset-4 hover:text-brand-dark">
+                ← Volver al menú
+            </a>
+        </div>
+        <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           UNIR PAREJAS (inglés | español)
+           -------------------------------------------------------------------------
+               emparejar.html?data=words-10.json
+
+           Lee el mismo words-NN.json que vocabulario-unidad.html (ver el formato
+           allí). Cualquier unidad que publique el bot sirve sin tocar HTML; el menú
+           añade el botón "Unir" solo, a partir de cada trivia de units.json.
+
+           Rondas de 5 o 6 parejas, repartidas a partes iguales: con 6 como máximo
+           el tablero cabe en un móvil de 390 px sin scroll.
+           ========================================================================= */
+
+        const DEFAULT_DATA_FILE = 'words-10.json';
+        const MAX_PAREJAS = 6;
+        const params = new URLSearchParams(location.search);
+
+        let fullVocabList = [];
+        let tituloUnidad = '';
+        let sesion = null;        // { orden: [ids], ronda, aciertos, fallos: [ids] }
+
+        let rondaActual = [];     // Palabras de la ronda
+        let unidas = 0;
+        let fallosRonda = [];     // Palabras que se unieron mal alguna vez
+        let elegida = null;       // Ficha tocada que espera pareja
+        let bloqueado = false;    // Mientras se ve el error, no se toca nada
+
+        const elColEn = document.getElementById('col-en');
+        const elColEs = document.getElementById('col-es');
+        const elInstruccion = document.getElementById('instruccion');
+        const winModal = document.getElementById('win-modal');
+
+        function shuffleArray(array) {
+            let newArr = [...array];
+            for (let i = newArr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+            }
+            return newArr;
+        }
+
+        function mostrar(el, si) {
+            el.classList.toggle('hidden', !si);
+            el.classList.toggle('flex', si);
+        }
+
+        // --- CARGA ---
+
+        function applyTheme(themeName) {
+            const theme = THEMES[themeName];
+            if (!theme) return;
+            const root = document.documentElement.style;
+            root.setProperty('--brand-light', theme.light);
+            root.setProperty('--brand', theme.DEFAULT);
+            root.setProperty('--brand-dark', theme.dark);
+            root.setProperty('--brand-bg', theme.bg);
+        }
+
+        function showLoadError(message) {
+            document.getElementById('load-error-detail').innerText = message;
+            mostrar(document.getElementById('load-error'), true);
+        }
+
+        function normalizeVocabData(raw) {
+            const words = Array.isArray(raw) ? raw : raw.words;
+            if (!Array.isArray(words)) {
+                throw new Error('El JSON debe tener una propiedad "words" con un array de palabras.');
+            }
+            if (words.length < 3) {
+                throw new Error(`Se necesitan al menos 3 palabras (hay ${words.length}).`);
+            }
+            return words.map((w, index) => {
+                if (!w || typeof w.en !== 'string' || typeof w.es !== 'string') {
+                    throw new Error(`La palabra en la posición ${index + 1} necesita los campos "en" y "es".`);
+                }
+                return { id: index + 1, en: w.en, es: w.es, icon: w.icon || '📘', cat: w.cat || 'General' };
+            });
+        }
+
+        function applyMeta(raw) {
+            const meta = (Array.isArray(raw) ? {} : raw.meta) || {};
+            applyTheme(params.get('theme') || meta.theme || 'sky');
+            tituloUnidad = meta.title || (meta.unit ? `Unidad ${meta.unit}` : 'Unir');
+            document.getElementById('page-title').innerText = `Unir · ${tituloUnidad}`;
+            document.title = `Unir: ${tituloUnidad}`;
+        }
+
+        async function cargar() {
+            const dataFile = params.get('data') || DEFAULT_DATA_FILE;
+            try {
+                const response = await fetch(dataFile, { cache: 'no-cache' });
+                if (!response.ok) throw new Error(`No se encontró "${dataFile}" (HTTP ${response.status}).`);
+                const raw = await response.json();
+                fullVocabList = normalizeVocabData(raw);
+                applyMeta(raw);
+                recordarUltimo();
+
+                sesion = leerSesion();
+                if (sesion && sesion.ronda > 0) preguntarSiSeguir();
+                else empezar(!sesion);
+            } catch (error) {
+                console.error('Error cargando el vocabulario:', error);
+                showLoadError(`Archivo: "${dataFile}" — ${error.message}`);
+            }
+        }
+
+        // --- PROGRESO Y SESIÓN ---
+        // Todo en try/catch: con localStorage bloqueado el juego sigue igual.
+        const CLAVE_PROGRESO = 'ingles:progreso';
+        const CLAVE_ULTIMO = 'ingles:ultimo';
+        const CLAVE_JUEGO = (() => {
+            const q = new URLSearchParams(location.search).toString().replace(/%2F/gi, '/');
+            return location.pathname.split('/').pop() + (q ? '?' + q : '');
+        })();
+        const CLAVE_SESION = `ingles:sesion:${CLAVE_JUEGO}`;
+
+        function recordarUltimo() {
+            try { localStorage.setItem(CLAVE_ULTIMO, JSON.stringify(CLAVE_JUEGO)); } catch (e) {}
+        }
+
+        // Aquí solo se guardan las estrellas. Las palabras por repasar las cuenta
+        // la trivia: si las sumara también este juego, el menú contaría doble.
+        function guardarNota(pct) {
+            try {
+                const todo = JSON.parse(localStorage.getItem(CLAVE_PROGRESO) || '{}') || {};
+                const previo = todo[CLAVE_JUEGO] || {};
+                todo[CLAVE_JUEGO] = { pct: Math.max(previo.pct || 0, pct), fecha: Date.now() };
+                localStorage.setItem(CLAVE_PROGRESO, JSON.stringify(todo));
+            } catch (e) {}
+        }
+
+        function totalRondas(n) { return Math.ceil(n / MAX_PAREJAS); }
+
+        // Reparto a partes iguales: 89 palabras son 15 rondas de 5 o 6, nunca una
+        // última ronda de 1 o 2 parejas que no tiene gracia.
+        function idsDeRonda(s, r) {
+            const n = s.orden.length, R = totalRondas(n);
+            return s.orden.slice(Math.floor(r * n / R), Math.floor((r + 1) * n / R));
+        }
+
+        function leerSesion() {
+            try {
+                const s = JSON.parse(localStorage.getItem(CLAVE_SESION) || 'null');
+                if (!s || !Array.isArray(s.orden) || s.orden.length !== fullVocabList.length) return null;
+                if (!s.orden.every(id => id >= 1 && id <= fullVocabList.length)) return null;
+                if (!(s.ronda >= 0 && s.ronda < totalRondas(s.orden.length))) return null;
+                s.fallos = Array.isArray(s.fallos) ? s.fallos : [];
+                s.aciertos = s.aciertos || 0;
+                return s;
+            } catch (e) { return null; }
+        }
+        function guardarSesion() {
+            try { localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion)); } catch (e) {}
+        }
+        function borrarSesion() {
+            try { localStorage.removeItem(CLAVE_SESION); } catch (e) {}
+        }
+
+        const porId = (id) => fullVocabList[id - 1];
+
+        function empezar(nueva) {
+            if (nueva || !sesion) {
+                borrarSesion();
+                sesion = { orden: shuffleArray(fullVocabList.map(w => w.id)), ronda: 0, aciertos: 0, fallos: [] };
+                guardarSesion();
+            }
+            empezarRonda();
+        }
+
+        function preguntarSiSeguir() {
+            const total = totalRondas(sesion.orden.length);
+            mostrarResultado({
+                titulo: '¿Seguimos?',
+                resumen: `Te quedaste en la ronda ${sesion.ronda + 1} de ${total}.`,
+                palabras: [],
+                botones: [
+                    { id: 'win-next-btn', texto: `Seguir · ronda ${sesion.ronda + 1} ▶️`, accion: () => empezar(false) },
+                    { id: 'win-replay-btn', texto: 'Empezar de cero', accion: () => empezar(true) }
+                ]
+            });
+        }
+
+        // --- RONDA ---
+
+        function empezarRonda() {
+            mostrar(winModal, false);
+            const capa = document.getElementById('confetti-layer');
+            if (capa) capa.innerHTML = '';
+
+            rondaActual = idsDeRonda(sesion, sesion.ronda).map(porId);
+            unidas = 0;
+            fallosRonda = [];
+            elegida = null;
+            bloqueado = false;
+
+            document.getElementById('ronda-texto').innerText =
+                `Ronda ${sesion.ronda + 1} de ${totalRondas(sesion.orden.length)}`;
+            document.getElementById('total').innerText = rondaActual.length;
+            elInstruccion.innerText = 'Toca una palabra de cada lado para unirlas';
+            pintarTablero();
+            actualizarMarcador();
+        }
+
+        function pintarTablero() {
+            [elColEn, elColEs].forEach(col => col.querySelectorAll('.ficha').forEach(f => f.remove()));
+            shuffleArray(rondaActual).forEach(w => elColEn.appendChild(crearFicha(w, 'en')));
+            shuffleArray(rondaActual).forEach(w => elColEs.appendChild(crearFicha(w, 'es')));
+        }
+
+        function crearFicha(palabra, lado) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ficha';
+            b.lang = lado;
+            b.textContent = palabra[lado];
+            b.dataset.id = palabra.id;
+            b.dataset.lado = lado;
+            b.setAttribute('aria-pressed', 'false');
+            b.onclick = () => tocar(b, palabra);
+            return b;
+        }
+
+        function actualizarMarcador() {
+            document.getElementById('unidas').innerText = unidas;
+            const pct = rondaActual.length ? (unidas / rondaActual.length) * 100 : 0;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function elegir(ficha) {
+            if (elegida) {
+                elegida.classList.remove('elegida');
+                elegida.setAttribute('aria-pressed', 'false');
+            }
+            elegida = ficha;
+            if (ficha) {
+                ficha.classList.add('elegida');
+                ficha.setAttribute('aria-pressed', 'true');
+            }
+        }
+
+        function tocar(ficha, palabra) {
+            if (bloqueado || ficha.disabled) return;
+            // Al tocar una palabra inglesa, suena: también se practica el oído
+            if (ficha.dataset.lado === 'en') hablar(palabra.en);
+
+            if (!elegida || elegida === ficha) {
+                elegir(elegida === ficha ? null : ficha);
+                return;
+            }
+            if (elegida.dataset.lado === ficha.dataset.lado) {
+                elegir(ficha);  // cambia de idea dentro de la misma columna
+                return;
+            }
+
+            const fichaEn = ficha.dataset.lado === 'en' ? ficha : elegida;
+            const fichaEs = ficha.dataset.lado === 'es' ? ficha : elegida;
+            const en = porId(Number(fichaEn.dataset.id));
+            const es = porId(Number(fichaEs.dataset.id));
+            elegir(null);
+
+            // Se compara el texto, no el id: si dos palabras de la ronda comparten
+            // traducción, cualquiera de las dos vale.
+            if (en.es === es.es || en.en === es.en) {
+                unir(fichaEn, fichaEs);
+            } else {
+                fallar(fichaEn, fichaEs, en);
+            }
+        }
+
+        function unir(fichaEn, fichaEs) {
+            [fichaEn, fichaEs].forEach(f => {
+                f.classList.add('unida');
+                f.disabled = true;
+                f.removeAttribute('aria-pressed');
+            });
+            unidas++;
+            actualizarMarcador();
+            elInstruccion.innerText = unidas < rondaActual.length ? '¡Bien! Sigue así' : '¡Ronda completa!';
+            if (unidas === rondaActual.length) setTimeout(finDeRonda, 700);
+        }
+
+        function fallar(fichaEn, fichaEs, palabraEn) {
+            if (!fallosRonda.includes(palabraEn)) fallosRonda.push(palabraEn);
+            bloqueado = true;
+            [fichaEn, fichaEs].forEach(f => f.classList.add('mal'));
+            elInstruccion.innerText = 'Esas dos no van juntas. Prueba otra vez';
+            setTimeout(() => {
+                [fichaEn, fichaEs].forEach(f => f.classList.remove('mal'));
+                bloqueado = false;
+            }, 600);
+        }
+
+        // --- FIN DE RONDA Y DE PARTIDA ---
+
+        function pintarLista(palabras) {
+            const repaso = document.getElementById('win-review');
+            const lista = document.getElementById('win-review-list');
+            lista.innerHTML = '';
+            if (!palabras.length) { repaso.classList.add('hidden'); return; }
+            document.getElementById('win-review-title').innerText =
+                palabras.length === 1 ? 'Repasa esta palabra' : `Repasa estas ${palabras.length}`;
+            palabras.forEach(w => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-lg';
+                const icono = document.createElement('span');
+                icono.className = 'emoji';
+                icono.textContent = w.icon;
+                const en = document.createElement('span');
+                en.className = 'font-black text-brand-dark';
+                en.lang = 'en';
+                en.textContent = w.en;
+                const es = document.createElement('span');
+                es.className = 'ml-auto font-bold text-slate-600 text-right';
+                es.textContent = w.es;
+                li.append(icono, en, es);
+                lista.appendChild(li);
+            });
+            repaso.classList.remove('hidden');
+        }
+
+        const CLASE_PRIMARIO = 'bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto';
+        const CLASE_SECUNDARIO = 'bg-slate-100 hover:bg-slate-200 text-slate-700 px-8 py-4 rounded-2xl font-black text-xl transition-colors w-full md:w-auto';
+
+        function mostrarResultado({ titulo, resumen, palabras, botones, confeti }) {
+            document.getElementById('win-title').innerText = titulo;
+            document.getElementById('win-summary').innerText = resumen;
+            pintarLista(palabras);
+
+            const caja = document.getElementById('win-botones');
+            caja.innerHTML = '';
+            botones.forEach((b, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = i === 0 ? CLASE_PRIMARIO : CLASE_SECUNDARIO;
+                btn.textContent = b.texto;
+                btn.onclick = b.accion;
+                if (b.id) btn.id = b.id;
+                caja.appendChild(btn);
+            });
+
+            mostrar(winModal, true);
+            if (confeti) celebrar();
+            const primero = caja.querySelector('button');
+            if (primero) primero.focus({ preventScroll: true });
+        }
+
+        const textoAciertos = (n, total) => `Uniste ${n} de ${total} a la primera.`;
+
+        function finDeRonda() {
+            const aLaPrimera = rondaActual.length - fallosRonda.length;
+            sesion.aciertos += aLaPrimera;
+            fallosRonda.forEach(w => { if (!sesion.fallos.includes(w.id)) sesion.fallos.push(w.id); });
+            const ronda = sesion.ronda + 1;
+            const total = totalRondas(sesion.orden.length);
+
+            if (ronda >= total) {
+                const n = sesion.orden.length;
+                guardarNota(Math.round((sesion.aciertos / n) * 100));
+                const pendientes = sesion.fallos.map(porId);
+                const resumen = textoAciertos(sesion.aciertos, n);
+                borrarSesion();
+                sesion = null;
+                mostrarResultado({
+                    titulo: pendientes.length ? '¡Terminaste!' : '¡Excelente!',
+                    resumen,
+                    palabras: pendientes,
+                    botones: [{ id: 'win-replay-btn', texto: 'Jugar de nuevo ▶️', accion: () => empezar(true) }],
+                    confeti: true
+                });
+                return;
+            }
+
+            sesion.ronda = ronda;
+            guardarSesion();
+            const faltan = total - ronda;
+            mostrarResultado({
+                titulo: `¡Ronda ${ronda} lista!`,
+                resumen: `${textoAciertos(aLaPrimera, rondaActual.length)} ${faltan === 1 ? 'Queda 1 ronda.' : `Quedan ${faltan} rondas.`}`,
+                palabras: fallosRonda.slice(),
+                botones: [{ id: 'win-next-btn', texto: 'Siguiente ronda ▶️', accion: empezarRonda }],
+                confeti: fallosRonda.length === 0
+            });
+        }
+
+        // --- AUDIO ---
+        // Voz inglesa del sistema primero; Translate TTS solo de reserva.
+        let vozIngles = null;
+        function buscarVoz() {
+            if (!('speechSynthesis' in window)) return;
+            const voces = speechSynthesis.getVoices();
+            vozIngles = voces.find(v => /^en[-_]US/i.test(v.lang) && v.localService)
+                || voces.find(v => /^en[-_]US/i.test(v.lang))
+                || voces.find(v => /^en/i.test(v.lang))
+                || null;
+        }
+        if ('speechSynthesis' in window) {
+            buscarVoz();
+            speechSynthesis.addEventListener('voiceschanged', buscarVoz);
+        }
+
+        function hablar(texto) {
+            const limpio = texto.replace(/\//g, ' or ');
+            if (window.currentAudio) window.currentAudio.pause();
+
+            if (vozIngles) {
+                speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(limpio);
+                u.voice = vozIngles;
+                u.lang = vozIngles.lang;
+                u.rate = 0.9;
+                speechSynthesis.speak(u);
+                return;
+            }
+
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-US&client=tw-ob&q=${encodeURIComponent(limpio)}`;
+            window.currentAudio = new Audio(url);
+            window.currentAudio.play().catch(() => {
+                if ('speechSynthesis' in window) {
+                    const u = new SpeechSynthesisUtterance(limpio);
+                    u.lang = 'en-US';
+                    speechSynthesis.speak(u);
+                }
+            });
+        }
+
+        // --- CELEBRACIÓN ---
+        // Copia de la de la trivia: WAAPI, solo transform y opacity, caída linear.
+        const CONFETI_COLORES = ['#facc15', '#38bdf8', '#f472b6', '#4ade80', '#fb923c', '#a78bfa'];
+        const CONFETI_ESTRELLAS = ['⭐', '🌟', '✨'];
+
+        function alAzar(lista) {
+            return lista[Math.floor(Math.random() * lista.length)];
+        }
+
+        function celebrar() {
+            const capa = document.getElementById('confetti-layer');
+            if (!capa || typeof capa.animate !== 'function') return;
+            capa.innerHTML = '';
+
+            const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const total = reducir ? 8 : 48;
+
+            for (let i = 0; i < total; i++) {
+                const pieza = document.createElement('span');
+                pieza.className = 'confetti-piece';
+
+                if (reducir || i % 3 === 0) {
+                    pieza.textContent = alAzar(CONFETI_ESTRELLAS);
+                    pieza.style.fontSize = `${18 + Math.random() * 16}px`;
+                } else {
+                    pieza.classList.add('confetti-paper');
+                    pieza.style.background = alAzar(CONFETI_COLORES);
+                }
+                pieza.style.left = `${Math.random() * 100}%`;
+                capa.appendChild(pieza);
+
+                if (reducir) {
+                    pieza.style.top = `${8 + Math.random() * 80}%`;
+                    pieza.animate([{ opacity: 0 }, { opacity: 1 }],
+                        { duration: 200, easing: 'ease-out', fill: 'forwards' });
+                    continue;
+                }
+
+                const deriva = (Math.random() - 0.5) * 160;
+                const giro = (Math.random() - 0.5) * 720;
+                const caida = pieza.animate([
+                    { transform: 'translate3d(0, -10vh, 0) rotate(0deg)', opacity: 1 },
+                    { transform: `translate3d(${deriva * 0.6}px, 65vh, 0) rotate(${giro * 0.7}deg)`, opacity: 1, offset: 0.7 },
+                    { transform: `translate3d(${deriva}px, 105vh, 0) rotate(${giro}deg)`, opacity: 0 }
+                ], {
+                    duration: 1800 + Math.random() * 1400,
+                    delay: Math.random() * 500,
+                    easing: 'linear',
+                    fill: 'backwards'
+                });
+                caida.onfinish = () => pieza.remove();
+            }
+        }
+
+        window.onload = cargar;
+    </script>
+</body>
+</html>

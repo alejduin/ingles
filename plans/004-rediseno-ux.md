@@ -89,8 +89,7 @@ siendo para niños. "Moderno" aquí no quiere decir sobrio ni editorial. Quiere 
   - **Verificado en Chromium**: orden, examen, filtros, una partida completa que
     guarda estrellas y "Sigue aquí", y `localStorage` bloqueado; más el verificador
     del repo, incluida la guardia de regresión del hover.
-- **Fase 3 completa, salvo el juego de emparejar (punto 6)**, que espera a que se
-  decida su forma. Todo en `vocabulario-unidad.html`:
+- **Fase 3 completa.** Lo de la trivia, en `vocabulario-unidad.html`:
   - **Rondas de 10** con "Ronda N de M" en la cabecera, barra por ronda y una
     pantalla de pausa entre rondas ("¡Ronda 2 lista! Quedan 7 rondas"), con
     Siguiente ronda y Repasar las falladas de esa ronda. Confeti solo en rondas
@@ -119,6 +118,13 @@ siendo para niños. "Moderno" aquí no quiere decir sobrio ni editorial. Quiere 
     repaso a mitad de partida, fin de partida con progreso y sesión borrada, los
     tres modos, pistas, normalización, distractores (28 de 28 de la misma
     categoría) y las redirecciones; más el verificador del repo.
+  - **Unir (punto 6)**, en `emparejar.html?data=words-NN.json`: dos columnas,
+    inglés | español; se toca una de cada lado. Al tocar una inglesa suena.
+    Rondas de 5–6 parejas repartidas a partes iguales, sesión guardada con
+    "¿Seguimos?" al volver. El menú lo añade solo junto a cada trivia (y en el
+    examen) sin tocar `units.json` ni el bot. Verificado: cabe sin scroll en
+    390×844 incluso con las 6 traducciones más largas de Science, texto de 18 px,
+    nada cortado.
 
 ---
 
@@ -257,7 +263,7 @@ que antes se haga la fase 4.
    "Unidad N". Es un cambio en `publicar-unidad`; hay que publicarlo después de editar
    (trampa 1 de CLAUDE.md). (M7)
 
-### Fase 3 — Juegos que enseñan ✅ hecha salvo el punto 6 (ver §0)
+### Fase 3 — Juegos que enseñan ✅ hecha (ver §0)
 
 1. **Rondas de 10 palabras** con barra de progreso por ronda y pausa entre rondas.
    El avance se guarda: se puede salir y volver. (J4)
@@ -276,8 +282,8 @@ que antes se haga la fase 4.
    reserva. (J6, J9)
 5. En escritorio, la tarjeta y las opciones ocupan la altura útil, con la cabecera
    compacta en una sola línea. (J10)
-6. **Nuevo juego de emparejar, pensado para el móvil** (sustituye a Parejas). La
-   forma la decides tú; estos son los requisitos que dejó el anterior:
+6. ✅ **Nuevo juego de emparejar, pensado para el móvil** (sustituye a Parejas):
+   `emparejar.html`, dos columnas. La forma se decidió así; estos son los requisitos que dejó el anterior:
    - Que quepa en una pantalla de 390 px **sin scroll**: como máximo 5–6 parejas
      por ronda.
    - Que lea `?data=words-NN.json`, para que sirva para cualquier unidad publicada

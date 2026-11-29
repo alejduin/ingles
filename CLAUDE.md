@@ -26,7 +26,7 @@ deduce leyendo el código.
   desde `units.json`. Publicar un juego es añadir una entrada a `games`, nunca editar
   markup. Esto es deliberado: es lo que permite que un pipeline automatizado (n8n)
   publique una unidad sin tocar HTML. No vuelvas a meter tarjetas en el HTML.
-- **Hay dos páginas reutilizables, y no se fusionan.** `vocabulario-unidad.html` carga
+- **Las páginas reutilizables no se fusionan.** `vocabulario-unidad.html` carga
   `words-NN.json` (traducir una palabra) y `trivia.html` carga `riddles-NN.json` (leer
   una pista y adivinar). Ejercitan destrezas distintas: recuerdo léxico frente a
   comprensión lectora. Una unidad nueva es un JSON nuevo, nunca un HTML nuevo.
@@ -39,10 +39,16 @@ deduce leyendo el código.
   poniendo el botón de escuchar en todos los modos. La sesión se guarda en
   `localStorage` (`ingles:sesion:<href>:<modo>`) y se invalida sola si el JSON
   cambia de tamaño.
+- **`emparejar.html` (Unir) no tiene entradas en `units.json`.** El menú añade un
+  botón Unir junto a cada `vocabulario-unidad.html?data=…` (función `conUnir` en
+  `index.html`), también en la tarjeta del examen. Así las unidades que publica el
+  bot lo tienen sin tocar el bot. Lee el mismo `words-NN.json`. Rondas de 5–6
+  parejas porque más no cabe en 390 px sin scroll. Solo guarda estrellas, no
+  "palabras por repasar", para que el menú no cuente doble.
 - **Se publica en GitHub Pages** (hay `.nojekyll`). Todo tiene que funcionar como
-  ficheros estáticos servidos tal cual. Ojo: `index.html` y las dos páginas
+  ficheros estáticos servidos tal cual. Ojo: `index.html` y las páginas
   reutilizables usan `fetch`, así que abrirlas con doble clic (`file://`) falla por
-  CORS. Hace falta un servidor local, p. ej. `python3 -m http.server`. Las tres
+  CORS. Hace falta un servidor local, p. ej. `python3 -m http.server`. Todas
   muestran un mensaje que lo explica en vez de quedarse en blanco.
 
 ## El pipeline de publicación (n8n)

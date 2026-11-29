@@ -36,6 +36,7 @@ const PAGINAS = [
   'vocabulario-unidad.html?data=words-science-cuerpo.json',
   'vocabulario-unidad.html?data=words-05.json',
   'vocabulario.html',
+  'emparejar.html?data=words-05.json',
 ];
 
 /* ---------------------------------------------------------------- utilidades */
