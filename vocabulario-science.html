@@ -129,6 +129,20 @@
             height: 14px;
             border-radius: 2px;
         }
+        /* Fase 1: opción ya probada y respuesta revelada tras el segundo fallo.
+           Solo color: el cambio de estado se lee sin necesidad de movimiento. */
+        .option-btn.tried-wrong {
+            text-decoration: line-through;
+            background-color: #fee2e2;
+        }
+        .option-btn.reveal-answer {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+            box-shadow: 0 0 0 4px #bbf7d0 !important;
+        }
+        /* La correcta no se apaga al bloquear los botones tras acertar */
+        .option-btn.correct-answer:disabled { opacity: 1; }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col items-center py-6 px-4">
@@ -138,6 +152,11 @@
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Emojis used for visual aid. -->
 
     <header class="text-center mb-6 w-full max-w-4xl">
+        <nav class="w-full flex justify-start mb-3" aria-label="Navegación">
+            <a href="index.html" class="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-black text-lg shadow-sm hover:border-brand hover:text-brand-dark transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                ← Menú
+            </a>
+        </nav>
         <h1 class="text-3xl md:text-4xl font-extrabold text-brand-dark mb-2">¡Misión Trivia! 🚀</h1>
         <p class="text-lg text-slate-600 mb-4">¿Qué significa esta palabra? Elige la respuesta correcta.</p>
         
@@ -177,18 +196,32 @@
 
     <!-- Modal de victoria -->
     <div id="win-modal" class="fixed inset-0 bg-slate-900/80 hidden flex-col items-center justify-center z-50 p-4">
-        <div class="modal-enter text-center flex flex-col items-center max-w-2xl w-full bg-white rounded-3xl p-8 md:p-12 shadow-2xl relative">
-            
-            <h2 class="text-5xl md:text-7xl font-black text-yellow-400 mb-6 text-glow tracking-wide uppercase" style="-webkit-text-stroke: 2px #b45309;">
+        <div class="modal-enter text-center flex flex-col items-center max-w-2xl w-full max-h-[90dvh] overflow-y-auto bg-white rounded-3xl p-8 md:p-12 shadow-2xl relative">
+
+            <h2 id="win-title" class="text-4xl sm:text-5xl md:text-7xl font-black text-yellow-400 mb-6 text-glow tracking-wide uppercase" style="-webkit-text-stroke: 2px #b45309;">
                 ¡Excelente!
             </h2>
-            
-            <p class="text-xl text-slate-600 font-bold mb-8">¡Completaste todas las palabras como un campeón!</p>
 
+            <p id="win-summary" class="text-xl text-slate-600 font-bold mb-6">¡Completaste todas las palabras!</p>
 
-            <button onclick="initGame()" class="bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto">
-                Jugar de nuevo ▶️
-            </button>
+            <!-- Repaso: solo aparece si falló alguna palabra -->
+            <div id="win-review" class="hidden w-full mb-6">
+                <h3 id="win-review-title" class="text-lg font-black text-slate-700 mb-3">Repasa estas palabras</h3>
+                <ul id="win-review-list" class="grid gap-2 text-left max-h-60 overflow-y-auto"></ul>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-3 w-full md:w-auto">
+                <button id="win-review-btn" onclick="repasarFallos()" class="hidden bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto">
+                    Repasar ▶️
+                </button>
+                <button id="win-replay-btn" onclick="initGame()" class="bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto">
+                    Jugar de nuevo ▶️
+                </button>
+            </div>
+
+            <a href="index.html" class="mt-5 inline-flex items-center min-h-[48px] px-4 text-slate-500 font-bold text-lg underline underline-offset-4 hover:text-brand-dark">
+                ← Volver al menú
+            </a>
         </div>
         <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
     </div>
@@ -259,6 +292,10 @@
         let currentTarget = null;
         let score = 0;
         let isWaitingForNext = false; // Previene múltiples clics rápidos
+        let rondaActual = [];     // Palabras de la ronda en curso (todas o solo las falladas)
+        let respondidas = 0;      // Preguntas terminadas, para la barra de progreso
+        let fallos = [];          // Palabras falladas al menos una vez en esta ronda
+        let fallosEnEsta = 0;     // Intentos fallidos en la pregunta actual
 
         // Elementos DOM
         const elScore = document.getElementById('score');
@@ -280,18 +317,24 @@
             return newArr;
         }
 
-        // Iniciar
-        function initGame() {
+        // Iniciar. Sin argumento juega todo el vocabulario; con una lista juega
+        // solo esas palabras (la ronda de repaso de las falladas).
+        function initGame(lista) {
+            if (fullVocabList.length === 0) return;
+
             winModal.classList.add('hidden');
             winModal.classList.remove('flex');
-            
-            remainingWords = shuffleArray(fullVocabList);
+
+            rondaActual = Array.isArray(lista) && lista.length ? lista : fullVocabList;
+            remainingWords = shuffleArray(rondaActual);
             score = 0;
+            respondidas = 0;
+            fallos = [];
             isWaitingForNext = false;
-            
-            elTotal.innerText = fullVocabList.length;
+
+            elTotal.innerText = rondaActual.length;
             updateScoreUI();
-            
+
             // Si se reinicia desde el modal, se limpia el confeti que quede
             const capaConfeti = document.getElementById('confetti-layer');
             if (capaConfeti) capaConfeti.innerHTML = '';
@@ -301,23 +344,22 @@
 
         function updateScoreUI() {
             elScore.innerText = score;
-            const percentage = (score / fullVocabList.length) * 100;
+            // La barra mide el avance (preguntas hechas), no los aciertos:
+            // con la puntuación honesta ya no coinciden.
+            const percentage = (respondidas / rondaActual.length) * 100;
             elProgressBar.style.width = `${percentage}%`;
         }
 
         function loadNextQuestion() {
             if (remainingWords.length === 0) {
-                // Ganó el juego
-                setTimeout(() => {
-                    winModal.classList.remove('hidden');
-                    winModal.classList.add('flex');
-                    celebrar();
-                }, 500);
+                // Terminó la ronda
+                setTimeout(mostrarResultado, 500);
                 return;
             }
 
             // Tomar la siguiente palabra
             currentTarget = remainingWords.pop();
+            fallosEnEsta = 0;
 
             // Actualizar Tarjeta Izquierda
             elTargetEmoji.innerText = currentTarget.icon;
@@ -336,14 +378,17 @@
         function generateOptions(correctWord) {
             let options = [correctWord]; // Siempre incluye la correcta
 
-            // Buscar 2 incorrectas aleatorias
-            let possibleDistractors = fullVocabList.filter(w => w.id !== correctWord.id);
+            // Buscar 2 incorrectas aleatorias, evitando traducciones repetidas
+            let possibleDistractors = fullVocabList.filter(
+                w => w.id !== correctWord.id && w.es !== correctWord.es
+            );
             possibleDistractors = shuffleArray(possibleDistractors);
-            
+
             options.push(possibleDistractors[0]);
             options.push(possibleDistractors[1]);
+            options = options.filter(Boolean); // Por si el vocabulario es muy corto
 
-            // Mezclar las 3 opciones
+            // Mezclar las opciones
             options = shuffleArray(options);
 
             // Renderizar botones
@@ -353,8 +398,9 @@
                 btn.className = 'option-btn w-full bg-white border-2 border-slate-200 text-slate-700 font-bold text-xl md:text-2xl p-6 rounded-2xl shadow-sm hover:bg-slate-50 hover:border-brand flex justify-center items-center text-center';
                 // Si la palabra es muy larga, reducir el texto un poco
                 if(opt.es.length > 20) btn.classList.add('text-lg', 'md:text-xl');
-                
+
                 btn.innerText = opt.es;
+                if (opt.id === correctWord.id) btn.dataset.correct = '1';
                 btn.disabled = true; // Bloqueamos el botón desde el inicio
                 btn.onclick = () => handleAnswer(opt, btn);
                 optionsContainer.appendChild(btn);
@@ -366,13 +412,15 @@
             isWaitingForNext = true;
 
             const allButtons = optionsContainer.querySelectorAll('button');
-            
+
             if (selectedOption.id === currentTarget.id) {
-                // Respuesta Correcta!
+                // Respuesta Correcta. Solo puntúa si es a la primera.
+                buttonElement.classList.remove('reveal-answer');
                 buttonElement.classList.add('correct-answer');
-                score++;
+                if (fallosEnEsta === 0) score++;
+                respondidas++;
                 updateScoreUI();
-                
+
                 // Deshabilitar botones temporalmente
                 allButtons.forEach(b => b.disabled = true);
 
@@ -380,15 +428,82 @@
                     loadNextQuestion();
                 }, 1000); // 1 segundo para disfrutar el verde y pasar a la siguiente
             } else {
-                // Respuesta Incorrecta
+                // Respuesta Incorrecta. La palabra se apunta para el repaso una sola vez.
+                fallosEnEsta++;
+                if (fallosEnEsta === 1) fallos.push(currentTarget);
                 buttonElement.classList.add('wrong-answer');
-                
-                // Le quitamos la animación después de un ratito para que pueda volver a intentar
+
                 setTimeout(() => {
                     buttonElement.classList.remove('wrong-answer');
-                    isWaitingForNext = false; // Permitir que intente de nuevo con las otras opciones
+                    // La opción ya probada se queda apagada: volver a tocarla no enseña nada
+                    buttonElement.classList.add('tried-wrong');
+                    buttonElement.disabled = true;
+                    // Al segundo fallo se le enseña cuál era
+                    if (fallosEnEsta >= 2) revelarCorrecta();
+                    isWaitingForNext = false;
                 }, 600);
             }
+        }
+
+        function revelarCorrecta() {
+            const correcta = optionsContainer.querySelector('button[data-correct="1"]');
+            if (correcta) correcta.classList.add('reveal-answer');
+            const instructionEl = document.getElementById('instruction-text');
+            if (instructionEl) instructionEl.innerText = "Es la verde 👉 tócala para seguir";
+        }
+
+        // --- RESULTADO Y REPASO ---
+        function mostrarResultado() {
+            const total = rondaActual.length;
+            const repaso = document.getElementById('win-review');
+            const lista = document.getElementById('win-review-list');
+            const btnRepaso = document.getElementById('win-review-btn');
+            const btnOtraVez = document.getElementById('win-replay-btn');
+
+            if (fallos.length === 0) {
+                document.getElementById('win-title').innerText = '¡Excelente!';
+                document.getElementById('win-summary').innerText =
+                    total === 1 ? 'Acertaste la palabra a la primera.' : `Acertaste las ${total} a la primera.`;
+                repaso.classList.add('hidden');
+                btnRepaso.classList.add('hidden');
+                btnOtraVez.className = 'bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto';
+            } else {
+                document.getElementById('win-title').innerText = '¡Terminaste!';
+                document.getElementById('win-summary').innerText = `Acertaste ${score} de ${total} a la primera.`;
+                document.getElementById('win-review-title').innerText =
+                    fallos.length === 1 ? 'Repasa esta palabra' : `Repasa estas ${fallos.length}`;
+
+                // Se construye con textContent: los datos vienen de un JSON
+                lista.innerHTML = '';
+                fallos.forEach(w => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-lg';
+                    const icono = document.createElement('span');
+                    icono.textContent = w.icon;
+                    const en = document.createElement('span');
+                    en.className = 'font-black text-brand-dark';
+                    en.textContent = w.en;
+                    const es = document.createElement('span');
+                    es.className = 'ml-auto font-bold text-slate-600 text-right';
+                    es.textContent = w.es;
+                    li.append(icono, en, es);
+                    lista.appendChild(li);
+                });
+
+                repaso.classList.remove('hidden');
+                btnRepaso.innerText = fallos.length === 1 ? 'Repasar 1 palabra ▶️' : `Repasar las ${fallos.length} ▶️`;
+                btnRepaso.classList.remove('hidden');
+                // Con repaso pendiente, "jugar de nuevo" pasa a botón secundario
+                btnOtraVez.className = 'bg-slate-100 hover:bg-slate-200 text-slate-700 px-8 py-4 rounded-2xl font-black text-xl transition-colors w-full md:w-auto';
+            }
+
+            winModal.classList.remove('hidden');
+            winModal.classList.add('flex');
+            celebrar();
+        }
+
+        function repasarFallos() {
+            initGame(fallos.slice());
         }
 
         // --- LÓGICA PARA EL AUDIO (Mejorada con Google Translate TTS) ---
@@ -421,7 +536,7 @@
             // DESBLOQUEAR OPCIONES AL ESCUCHAR
             if (!isWaitingForNext) {
                 const allButtons = optionsContainer.querySelectorAll('button');
-                allButtons.forEach(b => b.disabled = false);
+                allButtons.forEach(b => { if (!b.classList.contains('tried-wrong')) b.disabled = false; });
                 const instructionEl = document.getElementById('instruction-text');
                 if(instructionEl) instructionEl.innerText = "¡Ahora elige la respuesta correcta!";
             }

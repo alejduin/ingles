@@ -38,6 +38,27 @@ siendo para niños. "Moderno" aquí no quiere decir sobrio ni editorial. Quiere 
   cartas, 24 filas de scroll). El emparejamiento se rediseñará de otra forma (§5,
   fase 3.6). El archivo sigue en el historial de git si hace falta consultarlo.
   El menú queda en 12 juegos y desaparece el filtro "Juego".
+- **Fase 1 completa (J1, J2, J8).** Se aplicó igual en las tres trivias
+  (`vocabulario-unidad`, `triviaScience` y `vocabulario-science`):
+  - **Botón "← Menú"** en las cinco páginas de juego, con 48 px de alto. Va al
+    principio de la cabecera en lugar de flotar fijo, para no tapar el título en el
+    móvil. El modal final también lleva "← Volver al menú".
+  - **Puntuación honesta.** Solo suma el acierto al primer intento. La barra de
+    progreso mide las preguntas hechas, no los aciertos.
+  - **Opción descartada.** Tras fallar, esa opción se queda tachada y desactivada.
+    Escuchar otra vez la palabra no la reactiva.
+  - **Respuesta revelada.** Al segundo fallo, la correcta se marca en verde (solo
+    color, sin movimiento) y la instrucción dice "Es la verde 👉 tócala para seguir".
+  - **Resumen y repaso.** El modal final dice "Acertaste X de N a la primera". Si
+    hubo fallos, lista las palabras (icono, inglés y español) con el botón "Repasar
+    las K", que lanza una ronda solo con ellas. En ese caso "Jugar de nuevo" pasa a
+    secundario. Con todo acertado, sale "¡Excelente!" sin lista.
+  - **Arreglos menores.** El botón correcto ya no se apaga al 40 % tras acertar. El
+    título del modal ya no se sale de la tarjeta en 390 px. Las dos páginas de
+    Science también descartan los distractores con la misma traducción.
+  - **Verificado en Chromium** con una partida simulada en las tres trivias (acierto,
+    fallo y doble fallo, resumen, repaso y reinicio), además del verificador del
+    repo.
 
 ---
 
@@ -82,14 +103,14 @@ La página parece una plantilla porque **lo es en tres capas**:
 
 | # | Problema | Evidencia | Gravedad |
 |---|---|---|---|
-| J1 | **No hay forma de volver al menú.** Ninguna página de juego enlaza a `index.html`. Un niño en una tablet se queda atrapado. | `grep` sin resultados | **Crítica** |
-| J2 | **La puntuación no mide nada.** Si falla, reintenta hasta acertar y la pregunta cuenta como acierto, así que siempre se termina con 52/52. Tampoco se guarda qué palabras falló. | `handleAnswer`, líneas ~480-500 | **Crítica** (pedagógica) |
+| J1 | ~~No hay forma de volver al menú.~~ **Resuelto** en la fase 1 (§0). | — | Hecho |
+| J2 | ~~La puntuación no mide nada.~~ **Resuelto:** solo cuenta el primer intento, y hay resumen y repaso (§0). | — | Hecho |
 | J3 | ~~**El premio final está roto.**~~ **Resuelto:** se quitó el cuento de IA y ahora cae confeti (§0). | — | Hecho |
 | J4 | Sesiones de 52 a 89 preguntas seguidas, sin pausas ni guardado. A los 9 años la atención sostenida ronda los 10 minutos. | `initGame` usa toda la lista | Alta |
 | J5 | Solo hay una dirección (inglés → español) y solo se **reconoce**. El examen pide **escribir** las palabras (los workbooks se rellenan a mano). | — | Alta |
 | J6 | Las opciones bloqueadas hasta escuchar se ven grises, como si estuvieran rotas. El texto que lo explica es diminuto y gris. | captura | Media |
 | J7 | Los distractores son aleatorios de toda la lista: "axe" frente a "rápido" se resuelve sin saber la palabra. Si fueran de la misma categoría ("axe" frente a "cuña" y "martillo"), la pregunta obligaría a saberla. | `generateOptions` | Media |
-| J8 | Al fallar no se muestra la respuesta correcta; solo una sacudida. | `wrong-answer` | Media |
+| J8 | ~~No se muestra la respuesta correcta.~~ **Resuelto:** se revela en verde al segundo fallo (§0). | — | Hecho |
 | J9 | El audio depende de `translate.google.com/translate_tts` con `client=tw-ob`, un endpoint no oficial. Puede dejar de funcionar sin aviso. | línea ~505 | Media |
 | J10 | En escritorio la tarjeta y las opciones flotan en mitad de una pantalla vacía. La cabecera ocupa el 25 % de la pantalla y repite el título. | captura de 1280 | Baja |
 | J11 | `vocabulario-science.html` y `triviaScience.html` son **el mismo juego** (los dos dicen "¡Misión Trivia!") con datos dentro del HTML. Son tres copias del motor que hay que mantener a mano. | capturas | Media (deuda) |
@@ -141,7 +162,7 @@ que está copiado en varios HTML: **cada cambio se replica a mano** en
 `vocabulario-unidad.html`, `triviaScience.html` y `vocabulario-science.html`, salvo
 que antes se haga la fase 4.
 
-### Fase 1 — Arreglar lo roto (prioridad máxima, sin tocar la estética)
+### Fase 1 — Arreglar lo roto ✅ hecha (ver §0)
 
 1. **Botón "← Menú"** fijo arriba a la izquierda en todas las páginas de juego, con un
    área táctil de 48 px o más. (J1)
