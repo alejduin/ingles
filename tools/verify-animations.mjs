@@ -15,6 +15,11 @@
  *   003  Todo movimiento por :hover está tras (hover: hover) and (pointer: fine).
  *   004  El levantamiento de las tarjetas SÍ ocurre con ratón (guardia de
  *        regresión: una animación con fill-mode lo anulaba en silencio).
+ *   005  Cada juego tiene un enlace de vuelta a index.html.
+ *   006  Ninguna página llama a generativelanguage (el premio de IA se quitó).
+ *   007  El confeti aparece y se limpia solo; con movimiento reducido son
+ *        estrellas quietas que no caen.
+ *   008  Unir cabe en un móvil de 390 px sin scroll.
  *
  * Ver `.claude/skills/verificar-en-navegador/SKILL.md` para el montaje inicial.
  */
@@ -215,7 +220,7 @@ for (const ruta of PAGINAS) {
   await esperarCSS(pagRM);
   const sobrevive = await pagRM.evaluate(() => {
     const vivos = [];
-    for (const clase of ['correct-answer', 'wrong-answer', 'card', 'game-card', 'option-btn']) {
+    for (const clase of ['correct-answer', 'wrong-answer', 'card', 'game-card', 'option-btn', 'ficha']) {
       const el = document.createElement('div');
       el.className = clase;
       document.body.appendChild(el);
@@ -251,6 +256,69 @@ console.log('\n=== guardia de regresión (index.html)');
     console.log('       Causa conocida: una animación con fill-mode (`both`) se queda dueña de');
     console.log('       `transform`, y en la cascada una animación gana a una declaración normal.');
   }
+  await p.close();
+}
+
+// 005 y 006 — vuelta al menú y nada de la API de Gemini, en cada página.
+console.log('\n=== navegación y red');
+for (const ruta of PAGINAS) {
+  const p = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+  await conTailwind(p);
+  const ia = [];
+  p.on('request', (r) => { if (/generativelanguage/.test(r.url())) ia.push(r.url()); });
+  await p.goto(BASE + ruta, { waitUntil: 'networkidle' });
+  const html = await p.content();
+  if (ruta !== 'index.html') {
+    const vuelta = await p.locator('a[href="index.html"]').count();
+    linea(vuelta > 0, `005 ${ruta.split('?')[0]} enlaza al menú → ${vuelta} enlace(s)`);
+  }
+  const enCodigo = /generativelanguage/.test(html);
+  linea(ia.length === 0 && !enCodigo, `006 ${ruta.split('?')[0]} sin generativelanguage → ${ia.length} petición(es)${enCodigo ? ', aparece en el código' : ''}`);
+  await p.close();
+}
+
+// 007 — el confeti cae y se va; con movimiento reducido, estrellas quietas.
+console.log('\n=== celebración');
+for (const ruta of ['vocabulario-unidad.html?data=words-05.json&modo=reconocer', 'emparejar.html?data=words-05.json']) {
+  const nombre = ruta.split('?')[0];
+  for (const reducir of [false, true]) {
+    const p = await navegador.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: reducir ? 'reduce' : 'no-preference' });
+    await conTailwind(p);
+    await p.goto(BASE + ruta, { waitUntil: 'networkidle' });
+    await p.waitForFunction(() => typeof celebrar === 'function');
+    await p.evaluate(() => celebrar());
+    const al = await p.evaluate(() => {
+      const piezas = [...document.querySelectorAll('#confetti-layer .confetti-piece')];
+      return { n: piezas.length, papel: piezas.filter((x) => x.classList.contains('confetti-paper')).length };
+    });
+    if (!reducir) {
+      await p.waitForTimeout(4200); // la pieza más lenta: 500 ms de retraso + 3200 ms de caída
+      const quedan = await p.locator('#confetti-layer .confetti-piece').count();
+      linea(al.n > 20 && quedan === 0, `007 ${nombre}: confeti ${al.n} piezas → quedan ${quedan} al terminar`);
+    } else {
+      await p.waitForTimeout(600);
+      const quietas = await p.evaluate(() => [...document.querySelectorAll('#confetti-layer .confetti-piece')]
+        .every((x) => getComputedStyle(x).transform === 'none' && x.getAnimations().every((a) => !String(JSON.stringify(a.effect.getKeyframes())).includes('transform'))));
+      linea(al.n > 0 && al.n <= 10 && al.papel === 0 && quietas, `007 ${nombre} (reducido): ${al.n} estrellas, ${al.papel} papeles, quietas: ${quietas}`);
+    }
+    await p.close();
+  }
+}
+
+// 008 — Unir en el móvil: el tablero entero a la vista, sin scroll.
+console.log('\n=== Unir en 390 px');
+for (const datos of ['words-05.json', 'words-science-comida.json', 'words-08.json']) {
+  const p = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+  await conTailwind(p);
+  await p.goto(BASE + 'emparejar.html?data=' + datos, { waitUntil: 'networkidle' });
+  await p.waitForSelector('.ficha');
+  // Peor caso: las 6 parejas más largas del fichero en la misma ronda
+  const sobra = await p.evaluate(() => {
+    rondaActual = [...fullVocabList].sort((a, b) => (b.es.length + b.en.length) - (a.es.length + a.en.length)).slice(0, 6);
+    pintarTablero();
+    return document.documentElement.scrollHeight - innerHeight;
+  });
+  linea(sobra <= 0, `008 emparejar ${datos}, 6 parejas más largas → ${sobra <= 0 ? 'sin scroll' : sobra + ' px de scroll'}`);
   await p.close();
 }
 

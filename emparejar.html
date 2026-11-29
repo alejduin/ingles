@@ -116,9 +116,11 @@
         }
 
         /* Modal */
-        .modal-enter { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        /* Sale tras cada ronda, no solo al final: entrada corta y sin rebote.
+           Centrada, así que el origen en el centro es el correcto. */
+        .modal-enter { animation: popIn 240ms cubic-bezier(0.23, 1, 0.32, 1) both; }
         @keyframes popIn {
-            0% { transform: scale(0.5); opacity: 0; }
+            0% { transform: scale(0.96); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
         .text-glow {
@@ -173,7 +175,7 @@
         <div class="flex items-center gap-4 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200">
             <span id="ronda-texto" class="shrink-0 font-black text-brand-dark bg-brand-light px-3 py-1 rounded-full">Ronda 1</span>
             <div class="flex-grow bg-slate-100 rounded-full h-3 overflow-hidden" aria-hidden="true">
-                <div id="progress-bar" class="bg-brand h-full transition-[width] duration-300 ease-out" style="width: 0%;"></div>
+                <div id="progress-bar" class="bg-brand h-full w-full origin-left transition-transform duration-300 ease-out motion-reduce:transition-none" style="transform: scaleX(0);"></div>
             </div>
             <div class="shrink-0 text-lg font-bold text-slate-700">
                 <span class="emoji" aria-hidden="true">🔗</span>
@@ -443,8 +445,30 @@
 
         function pintarTablero() {
             [elColEn, elColEs].forEach(col => col.querySelectorAll('.ficha').forEach(f => f.remove()));
-            shuffleArray(rondaActual).forEach(w => elColEn.appendChild(crearFicha(w, 'en')));
-            shuffleArray(rondaActual).forEach(w => elColEs.appendChild(crearFicha(w, 'es')));
+            const en = shuffleArray(rondaActual).map(w => crearFicha(w, 'en'));
+            const es = shuffleArray(rondaActual).map(w => crearFicha(w, 'es'));
+            en.forEach(f => elColEn.appendChild(f));
+            es.forEach(f => elColEs.appendChild(f));
+            entrarFichas(en, es);
+        }
+
+        // Entrada de la ronda: fila a fila, 40 ms entre filas. Una vez por ronda,
+        // no por toque. Se puede tocar mientras entran. fill 'backwards' y no
+        // 'both': con 'both' la animación se quedaría dueña de transform y
+        // mataría el :active de la ficha.
+        function entrarFichas(en, es) {
+            if (typeof Element.prototype.animate !== 'function') return;
+            const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            en.forEach((f, fila) => [f, es[fila]].forEach(ficha => {
+                if (reducir) {
+                    ficha.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+                    return;
+                }
+                ficha.animate([
+                    { opacity: 0, transform: 'translateY(6px)' },
+                    { opacity: 1, transform: 'translateY(0)' }
+                ], { duration: 200, delay: fila * 40, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' });
+            }));
         }
 
         function crearFicha(palabra, lado) {
@@ -462,8 +486,8 @@
 
         function actualizarMarcador() {
             document.getElementById('unidas').innerText = unidas;
-            const pct = rondaActual.length ? (unidas / rondaActual.length) * 100 : 0;
-            document.getElementById('progress-bar').style.width = `${pct}%`;
+            const avance = rondaActual.length ? unidas / rondaActual.length : 0;
+            document.getElementById('progress-bar').style.transform = `scaleX(${avance})`;
         }
 
         function elegir(ficha) {

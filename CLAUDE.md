@@ -126,8 +126,10 @@ dentro de un ejercicio pero no el enunciado. Esa última regla subió la cobertu
 
 - `cdn.tailwindcss.com` compila en el navegador y no está pensado para producción.
   Aceptado a cambio de no tener build.
-- Los tres planes de `plans/` están aplicados **y verificados** en un Chromium real
-  (`node tools/verify-animations.mjs`). Queda el juicio humano: el verificador dice
+- Los planes de movimiento de `plans/` (001–003 y la pasada de la fase 5 de 004)
+  están aplicados **y verificados** en un Chromium real
+  (`node tools/verify-animations.mjs`, que además comprueba vuelta al menú, que no
+  vuelve Gemini, el confeti y que Unir no hace scroll en 390 px). Queda el juicio humano: el verificador dice
   si el movimiento ocurre, no si gusta.
 - `words-05.json` tiene 89 palabras, más del doble que las unidades escritas a mano.
   Es todo contenido legítimo de la unidad, pero es un cuestionario largo. Decisión

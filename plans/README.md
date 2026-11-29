@@ -53,14 +53,30 @@ the verifier guards against it coming back.
 Run them one at a time and verify each before starting the next. All three
 touch the same `<style>` blocks in the same files.
 
+## Second pass (phase 5 of plan 004)
+
+A second `improve-animations` audit after the redesign (trivia in rounds, Unir,
+reusable Tarjetas). Applied directly, no separate plan files; verified in
+Chromium by measuring each animation's real duration and curve, plus the
+verifier.
+
+| Finding | Before | After |
+| --- | --- | --- |
+| Result modal, now shown after every round | `popIn` 500ms from `scale(0.5)`, overshoot curve | 240ms from `scale(0.96)` + opacity, `cubic-bezier(0.23, 1, 0.32, 1)` |
+| Flashcard flip, done dozens of times | 600ms | 300ms, `cubic-bezier(0.77, 0, 0.175, 1)` (on-screen movement) |
+| Correct answer `pulse-green` | 500ms `ease-in-out`, `scale(1.05)` | 200ms `cubic-bezier(0.23, 1, 0.32, 1)`, `scale(1.03)` |
+| Wrong answer `shake-red` | 400ms | 300ms, same as Unir |
+| Progress bar | animated `width` | `scaleX` from `origin-left`; off under reduced motion |
+| Unir round entrance (new) | all tiles at once | WAAPI, 200ms, `translateY(6px)` + opacity, 40ms per row, `fill: backwards` so `:active` stays free; opacity only under reduced motion |
+
+This closes findings 4 and 5 below.
+
 ## Not covered
 
-The audit produced seven findings; these plans cover three. Still open:
+The first audit produced seven findings; these plans cover three and the second pass two more. Still open:
 
 | Finding | Severity | Summary |
 | --- | --- | --- |
-| 4 | MEDIUM | `ease-in-out` on hover where AUDIT.md §2 wants `ease`; `pulse-green` runs 500ms against a 300ms UI ceiling |
-| 5 | MEDIUM | `popIn` enters from `scale(0.5)`; AUDIT.md §3 targets `scale(0.9–0.97)` |
 | 6 | LOW | No easing/duration tokens; curves hand-typed and duplicated across 4–6 files |
 | 7 | LOW | `index.html:342-350` uses `animation: none !important` where §6 asks for "fewer and gentler, not zero" |
 

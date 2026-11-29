@@ -140,6 +140,18 @@ siendo para niños. "Moderno" aquí no quiere decir sobrio ni editorial. Quiere 
     Unir, y se quitó la entrada `vocabulario.html` de `units.json`.
   - **Verificado en Chromium**: las 11 unidades sin ninguna cara desbordada,
     filtros, volteo, 🔊, redirección, orden del menú; más el verificador.
+- **Fase 5 completa.** Pasada de `improve-animations` (detalle en `plans/README.md`):
+  - Ventana de resultado: 240 ms desde 96 % sin rebote (antes 500 ms desde 50 %
+    con rebote; ahora sale tras cada ronda).
+  - Giro de Tarjetas 600 → 300 ms; acierto 500 → 200 ms y más contenido; sacudida
+    400 → 300 ms en todas las páginas; barra de progreso con `scaleX` en vez de
+    `width`.
+  - Nuevo: las fichas de Unir entran fila a fila (40 ms) al empezar cada ronda.
+  - Lo que ya estaba bien y no se tocó: el hundido de los botones del menú, el
+    toque de las fichas y el confeti.
+  - Verificador ampliado con 005–008: enlace al menú, sin `generativelanguage`,
+    confeti que cae y se limpia (estrellas quietas con movimiento reducido) y
+    Unir sin scroll en 390 px con las 6 parejas más largas.
 
 ---
 
@@ -319,7 +331,7 @@ que antes se haga la fase 4.
      sería otra. CLAUDE.md dice que las dos actuales no se fusionan; estas tampoco,
      porque cada una ejercita algo distinto.
 
-### Fase 5 — Movimiento y verificación
+### Fase 5 — Movimiento y verificación ✅ hecha (ver §0)
 
 - **Movimiento:** una pasada aparte con `improve-animations` (carril 1) sobre el
   resultado. Por ejemplo: la sombra de las pegatinas al pulsar, la entrada de cada
