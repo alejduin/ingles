@@ -182,7 +182,7 @@
     },
     {
       "title": "Vocabulario – Science",
-      "href": "vocabulario-science.html",
+      "href": "vocabulario-unidad.html?data=words-science-cuerpo.json",
       "icon": "🔬",
       "iconLabel": "microscopio",
       "desc": "Los sentidos, sistemas del cuerpo, alimentos saludables y los dientes.",
@@ -196,7 +196,7 @@
     },
     {
       "title": "Trivia – Science",
-      "href": "triviaScience.html",
+      "href": "vocabulario-unidad.html?data=words-science-comida.json",
       "icon": "🧪",
       "iconLabel": "tubo de ensayo",
       "desc": "Comida y nutrición, el cuerpo, los dientes, verbos de acción y adjetivos.",

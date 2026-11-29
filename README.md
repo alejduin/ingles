@@ -15,8 +15,10 @@ A suite of interactive, client-side web applications designed to help Spanish-sp
 | **Trivia Unidad 10** | [`vocabulario-unidad.html?data=words-10.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-10.json) | Reusable multiple-choice quiz | Unit 10: Transport, Energy, Quantifiers, Places (27 words) |
 | **Adivinanzas Unidad 5** | [`trivia.html?data=riddles-05.json`](https://alejduin.github.io/ingles/trivia.html?data=riddles-05.json) | Reusable riddle quiz — read an English clue, pick what it describes | Unit 5 (12 questions) |
 | **Adivinanzas Unidad 10** | [`trivia.html?data=riddles-10.json`](https://alejduin.github.io/ingles/trivia.html?data=riddles-10.json) | Reusable riddle quiz — read an English clue, pick what it describes | Unit 10 (12 questions) |
-| **Vocabulario Science** | [`vocabulario-science.html`](https://alejduin.github.io/ingles/vocabulario-science.html) | Multiple-choice quiz | Science: Senses, Organ Systems, Food/Nutrients, Teeth (50 words) |
-| **Trivia Science** | [`triviaScience.html`](https://alejduin.github.io/ingles/triviaScience.html) | Multiple-choice quiz | Science: Food/Body, Teeth, Action Verbs, Adjectives (55 words) |
+| **Science · Sentidos y cuerpo** | [`vocabulario-unidad.html?data=words-science-cuerpo.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-science-cuerpo.json) | Reusable multiple-choice quiz | Science: Senses, Organ Systems, Food/Nutrients, Teeth (50 words) |
+| **Science · Comida y verbos** | [`vocabulario-unidad.html?data=words-science-comida.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-science-comida.json) | Reusable multiple-choice quiz | Science: Food/Body, Teeth, Action Verbs, Adjectives (55 words) |
+
+The old `vocabulario-science.html` and `triviaScience.html` are now one-line redirects to the two Science entries above, so bookmarks keep working.
 
 ## How to Use
 
@@ -27,7 +29,13 @@ A suite of interactive, client-side web applications designed to help Spanish-sp
 ### Game Mechanics
 
 - **Flashcards** (`vocabulario.html`): Click cards to flip between English and Spanish. A doughnut chart shows category progress.
-- **Trivia** (all trivia files): Tap the word card to hear it, then choose the correct translation. Listening first is mandatory by design. Only first-try answers score; a wrong option stays crossed out, and after a second miss the right answer is highlighted. The end screen shows "X de N a la primera", lists the missed words and offers a review round with only those.
+- **Trivia** (`vocabulario-unidad.html`): played in **rounds of 10**, with a pause screen between rounds. The order and current round are saved, so the child can leave and pick up where they stopped. Three modes from the same `words-NN.json`, chosen at the start (or with `&modo=`):
+  - **Reconocer** — English → Spanish. Listening first is mandatory by design: the options stay covered (🔒) until the 🔊 button or the card is tapped.
+  - **Recordar** — Spanish → English, options in English. No listen button (it would give the answer away); the word is spoken after a correct answer instead.
+  - **Escribir** — type the English word. Case, extra spaces and punctuation are ignored; `a / b` accepts either. 💡 Pista fills in one more letter. After two misses the word is shown and must be typed to continue. Also spoken after a correct answer.
+  - Wrong options come **from the same category** when it has enough words, so the question can't be solved by elimination.
+  - Only first-try answers score (a hint counts as a miss). The end screen shows "X de N a la primera", lists the missed words and offers a review round with only those.
+  - Audio: the system's `en-US` voice (`speechSynthesis`) first; Google Translate TTS only if the device has no English voice.
 - **Progress** is saved per device in `localStorage` (`ingles:progreso`, `ingles:ultimo`). The menu turns it into stars (best first-try score: 90 %+ three, 70 %+ two, otherwise one), a "Sigue aquí" tag on the last game opened, and a "palabras por repasar" counter. If storage is blocked the games and menu still work.
 
 ## Tech Stack
@@ -104,13 +112,13 @@ Notes:
 - A plain array and the older `"correct_answer": "string"` field are both still accepted, so files written before this schema keep working.
 - Validation is strict and the error names the offending question, e.g. *"La pregunta 3 repite «taxi» como correcta e incorrecta a la vez"*.
 
-**3. Legacy inline lists** — the older games (`vocabulario.html`, both `*-science.html`) still keep the vocabulary as an inline `fullVocabList` array:
+**3. Legacy inline list** — the flashcards (`vocabulario.html`) still keep the vocabulary as an inline `fullVocabList` array:
 
 ```js
 { id: Number, en: "English", es: "Español", icon: "emoji", cat: "category" }
 ```
 
-To add or edit words there, modify the `fullVocabList` array in the corresponding HTML file.
+To add or edit words there, modify the `fullVocabList` array in that HTML file.
 
 ## Project Structure
 
@@ -127,8 +135,10 @@ ingles/
 ├── words-10.json                 # Unit 10 vocabulary
 ├── riddles-05.json               # Unit 5 riddles
 ├── riddles-10.json               # Unit 10 riddles
-├── vocabulario-science.html      # Science quiz (inline vocabulary)
-├── triviaScience.html            # Science trivia (inline vocabulary)
+├── words-science-cuerpo.json     # Science: senses and body
+├── words-science-comida.json     # Science: food and verbs
+├── vocabulario-science.html      # redirect to the Science quiz (old link)
+├── triviaScience.html            # redirect to the Science quiz (old link)
 └── .nojekyll                     # serve files as-is on GitHub Pages
 ```
 
@@ -213,12 +223,10 @@ It writes `words-NN.json`, `riddles-NN.json`, and merges the new cards into `uni
 | Files | Brand Color |
 |-------|-------------|
 | `vocabulario.html` | Amber/Yellow |
-| `vocabulario-unidad.html` (default), `trivia.html` (default), `triviaScience.html` | Sky Blue |
-| `vocabulario-science.html` | Green |
+| `vocabulario-unidad.html` (default), `trivia.html` (default) | Sky Blue |
+| Science JSON files (`meta.theme`) | Green |
 
 The two reusable pages take their palette from `meta.theme` in the JSON, overridable with `?theme=`. The rest hardcode theirs.
-
-The reusable quiz picks its color from `meta.theme` in the JSON, or from `?theme=` in the URL.
 
 ## License
 

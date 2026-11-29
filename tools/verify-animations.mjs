@@ -33,8 +33,7 @@ const LIBS = join(homedir(), '.local', 'lib', 'chrome-deps', 'usr', 'lib', 'x86_
 const PAGINAS = [
   'index.html',
   'trivia.html?data=riddles-05.json',
-  'triviaScience.html',
-  'vocabulario-science.html',
+  'vocabulario-unidad.html?data=words-science-cuerpo.json',
   'vocabulario-unidad.html?data=words-05.json',
   'vocabulario.html',
 ];

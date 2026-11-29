@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Necesario para que el TTS de Google funcione: /translate_tts responde 404
+    <!-- Necesario para el TTS de reserva de Google: /translate_tts responde 404
          si la petición trae un Referer con dominio externo (anti-hotlinking). -->
     <meta name="referrer" content="no-referrer">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231E3A8A'/><text x='50' y='70' font-size='58' text-anchor='middle'>📘</text></svg>">
     <title>Trivia: English Explorer</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;900&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
     <script>
         // --- TEMAS DE COLOR ---
         // Se elige con "meta.theme" en el JSON. Por defecto: sky.
@@ -21,15 +21,13 @@
             rose:    { light: '#ffe4e6', DEFAULT: '#f43f5e', dark: '#be123c', bg: '#fff1f2' }
         };
 
-        // Leemos el tema desde la URL (?theme=) antes de configurar Tailwind.
-        // El JSON puede sobrescribirlo después vía CSS variables.
-        const themeFromUrl = new URLSearchParams(location.search).get('theme');
-        const initialTheme = THEMES[themeFromUrl] || THEMES.sky;
-
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Nunito', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['"Baloo 2"', 'Nunito', 'sans-serif']
+                    },
                     colors: {
                         brand: {
                             light: 'var(--brand-light)',
@@ -59,8 +57,10 @@
             --brand-bg: #f0f9ff;
         }
         body { background-color: var(--brand-bg); }
+        .emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; font-weight: 400; }
 
         .option-btn {
+            position: relative;
             transition: transform 160ms ease, box-shadow 160ms ease;
             transform: scale(1);
         }
@@ -78,13 +78,34 @@
             transform: scale(0.98);
         }
 
-        /* Estilos para botones bloqueados */
         .option-btn:disabled {
             opacity: 0.4;
             cursor: not-allowed;
             background-color: #f8fafc;
             transform: none !important;
             box-shadow: none !important;
+        }
+
+        /* "Escucha primero": las opciones están tapadas, no rotas. Se ve que hay
+           tres respuestas esperando, pero el texto no aparece hasta escuchar. */
+        .option-btn.tapada,
+        .option-btn.tapada:disabled {
+            opacity: 1;
+            cursor: default;
+            color: transparent;
+            background-color: var(--brand-light);
+            border-style: dashed;
+            border-color: var(--brand);
+        }
+        .option-btn.tapada::after {
+            content: '🔒';
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: initial;
+            font-size: 1.6rem;
+            font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
         }
 
         /* Animaciones para respuestas */
@@ -113,6 +134,33 @@
             40%, 60% { transform: translate3d(4px, 0, 0); }
         }
 
+        /* Opción ya probada y respuesta revelada tras el segundo fallo.
+           Solo color: el cambio de estado se lee sin necesidad de movimiento. */
+        .option-btn.tried-wrong {
+            text-decoration: line-through;
+            background-color: #fee2e2;
+        }
+        .option-btn.reveal-answer {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+            box-shadow: 0 0 0 4px #bbf7d0 !important;
+        }
+        /* La correcta no se apaga al bloquear los botones tras acertar */
+        .option-btn.correct-answer:disabled { opacity: 1; }
+
+        /* Modo Escribir */
+        .campo-escribir.input-ok {
+            border-color: #16a34a !important;
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+        .campo-escribir.input-error {
+            border-color: #dc2626 !important;
+            background-color: #fee2e2;
+            animation: shake-red 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
         /* Modal Animación */
         .modal-enter { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
         @keyframes popIn {
@@ -128,6 +176,7 @@
         @media (prefers-reduced-motion: reduce) {
             .correct-answer { animation: none; }
             .wrong-answer   { animation: none; }
+            .campo-escribir.input-error { animation: none; }
             .modal-enter    { animation: fadeInReduced 200ms ease-out both; }
             .option-btn     { transition: box-shadow 160ms ease; }
             .option-btn:hover:not(:disabled) { transform: none; }
@@ -155,69 +204,78 @@
             height: 14px;
             border-radius: 2px;
         }
-        /* Fase 1: opción ya probada y respuesta revelada tras el segundo fallo.
-           Solo color: el cambio de estado se lee sin necesidad de movimiento. */
-        .option-btn.tried-wrong {
-            text-decoration: line-through;
-            background-color: #fee2e2;
-        }
-        .option-btn.reveal-answer {
-            background-color: #dcfce7 !important;
-            border-color: #22c55e !important;
-            color: #15803d !important;
-            box-shadow: 0 0 0 4px #bbf7d0 !important;
-        }
-        /* La correcta no se apaga al bloquear los botones tras acertar */
-        .option-btn.correct-answer:disabled { opacity: 1; }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center py-6 px-4">
+<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center py-5 px-4">
 
-    <!-- Application Structure Plan: Versión reutilizable del quiz de vocabulario. La estructura visual
-         es idéntica a vocabulario-unidad-01/02/10.html, pero el vocabulario ya no está incrustado:
-         se carga desde un archivo JSON externo indicado en la URL (?data=words-10.json). -->
-    <!-- Visualization & Content Choices: Target Word -> Goal: Prompt recall -> Presentation: Large, colorful card with Emoji -> Options -> Goal: Evaluate understanding -> Presentation: Large touch-friendly buttons -> Interaction: Click. Green pulse + auto-advance on correct, red shake on incorrect. -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Emojis used for visual aid. -->
+    <!-- Estructura: una sola página de trivia para todas las unidades. El vocabulario
+         se carga desde el JSON de ?data=. Se juega en rondas de 10 y en tres modos:
+         Reconocer (inglés → español, escuchando primero), Recordar (español → inglés)
+         y Escribir (se teclea la palabra en inglés). -->
 
-    <header class="text-center mb-6 w-full max-w-4xl">
-        <nav class="w-full flex justify-start mb-3" aria-label="Navegación">
-            <a href="index.html" class="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-black text-lg shadow-sm hover:border-brand hover:text-brand-dark transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand">
+    <header class="mb-5 w-full max-w-4xl">
+        <nav class="flex items-center gap-3 mb-3" aria-label="Navegación">
+            <a href="index.html" class="shrink-0 inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-black text-lg shadow-sm hover:border-brand hover:text-brand-dark transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand">
                 ← Menú
             </a>
+            <h1 id="page-title" class="flex-1 min-w-0 font-display text-2xl md:text-3xl font-extrabold text-brand-dark leading-tight break-words">Trivia</h1>
+            <button id="btn-modo" type="button" onclick="abrirSelectorModo()" class="shrink-0 inline-flex items-center gap-2 min-h-[48px] px-4 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-black shadow-sm hover:border-brand transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                <span class="emoji" id="modo-icono" aria-hidden="true">👀</span>
+                <span id="modo-nombre" class="sr-only sm:not-sr-only">Modo</span>
+            </button>
         </nav>
-        <h1 id="page-title" class="text-3xl md:text-4xl font-extrabold text-brand-dark mb-2">¡Misión Trivia! 🚀</h1>
-        <p id="page-subtitle" class="text-lg text-slate-600 mb-4">¿Qué significa esta palabra? Elige la respuesta correcta.</p>
+        <p id="page-subtitle" class="text-base text-slate-600 mb-3"></p>
 
-        <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-            <div class="text-xl font-bold text-slate-700">
-                Puntos: <span id="score" class="text-brand-dark text-2xl">0</span> / <span id="total-words">0</span>
-            </div>
-            <!-- Barra de progreso -->
-            <div class="hidden sm:block flex-grow mx-8 bg-slate-100 rounded-full h-4 overflow-hidden">
+        <div class="flex items-center gap-4 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200">
+            <span id="ronda-texto" class="shrink-0 font-black text-brand-dark bg-brand-light px-3 py-1 rounded-full">Ronda 1</span>
+            <div class="flex-grow bg-slate-100 rounded-full h-3 overflow-hidden" aria-hidden="true">
                 <div id="progress-bar" class="bg-brand h-full transition-[width] duration-300 ease-out" style="width: 0%;"></div>
             </div>
-            <button onclick="initGame()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold transition-colors">
-                🔄 Reiniciar
-            </button>
+            <div class="shrink-0 text-lg font-bold text-slate-700">
+                <span class="emoji" aria-hidden="true">⭐</span>
+                <span id="score" class="text-brand-dark text-xl">0</span> / <span id="total-words">0</span>
+                <span class="sr-only">aciertos a la primera</span>
+            </div>
         </div>
     </header>
 
     <main class="w-full max-w-4xl flex-grow flex flex-col md:flex-row gap-6 items-stretch justify-center">
 
-        <!-- Zona Izquierda: Tarjeta Principal (Inglés) -->
-        <div class="w-full md:w-1/2 flex flex-col justify-center">
-            <div class="bg-white border-4 border-brand-light rounded-3xl p-8 md:p-12 shadow-lg flex flex-col items-center justify-center min-h-[300px] text-center transform transition-[transform,box-shadow] duration-200 cursor-pointer fine:hover:scale-105 hover:border-brand hover:shadow-xl relative group" id="target-card" onclick="playCurrentWordAudio()" title="Haz clic para escuchar la pronunciación">
-                <div class="absolute top-4 right-4 text-3xl opacity-40 group-hover:opacity-100 transition-opacity group-hover:animate-bounce">🔊</div>
-                <span id="target-emoji" class="text-6xl md:text-8xl mb-4 drop-shadow-sm">🤔</span>
+        <!-- Tarjeta de la palabra -->
+        <div class="w-full md:w-1/2 flex flex-col">
+            <div id="target-card" class="bg-white border-4 border-brand-light rounded-3xl p-6 md:p-10 shadow-lg flex flex-col items-center justify-center min-h-[280px] md:min-h-[400px] h-full text-center transform transition-[transform,box-shadow] duration-200 relative">
+                <span id="target-emoji" class="emoji text-6xl md:text-8xl mb-4">🤔</span>
                 <h2 id="target-word" class="text-3xl md:text-5xl font-black text-brand-dark break-words w-full">Cargando...</h2>
-                <div class="mt-6 text-sm font-bold text-brand uppercase tracking-wider bg-brand-light px-3 py-1 rounded-full" id="target-category">Categoría</div>
-                <p id="instruction-text" class="mt-4 text-sm font-bold text-slate-400 group-hover:text-brand transition-colors">👆 Toca la tarjeta para escuchar y desbloquear</p>
+                <div class="mt-4 text-sm font-bold text-brand uppercase tracking-wider bg-brand-light px-3 py-1 rounded-full" id="target-category">Categoría</div>
+                <button id="btn-escuchar" type="button" onclick="playCurrentWordAudio()" class="hidden mt-6 inline-flex items-center gap-3 min-h-[56px] px-7 rounded-full bg-brand hover:bg-brand-dark text-white font-black text-xl shadow-lg transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-dark">
+                    <span class="emoji text-2xl" aria-hidden="true">🔊</span> Escuchar
+                </button>
+                <p id="instruction-text" class="mt-4 text-base font-bold text-slate-500"></p>
             </div>
         </div>
 
-        <!-- Zona Derecha: Opciones (Español) -->
-        <div class="w-full md:w-1/2 flex flex-col justify-center gap-4" id="options-container">
-            <!-- Los botones se inyectan aquí con JS -->
+        <!-- Respuestas -->
+        <div class="w-full md:w-1/2 flex flex-col justify-center gap-4">
+            <!-- Modos con opciones -->
+            <div id="options-container" class="flex flex-col gap-4"></div>
+
+            <!-- Modo Escribir -->
+            <form id="escribir" class="hidden flex-col gap-3 bg-white border-2 border-slate-200 rounded-3xl p-5 shadow-sm" onsubmit="event.preventDefault(); comprobarEscrito();">
+                <label for="campo-escribir" class="font-black text-lg text-slate-700">
+                    Escríbela en inglés <span id="escribir-letras" class="font-bold text-slate-500"></span>
+                </label>
+                <input id="campo-escribir" class="campo-escribir w-full min-h-[60px] px-4 rounded-2xl border-2 border-slate-300 text-2xl font-black text-slate-800 tracking-wide focus:outline-none focus:border-brand transition-colors"
+                       type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 min-h-[56px] rounded-2xl bg-brand hover:bg-brand-dark text-white font-black text-xl shadow-md transition-colors">
+                        Comprobar
+                    </button>
+                    <button type="button" onclick="darPista()" class="min-h-[56px] px-5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-lg transition-colors">
+                        <span class="emoji" aria-hidden="true">💡</span> Pista
+                    </button>
+                </div>
+                <p id="escribir-ayuda" class="min-h-[1.5rem] font-bold text-slate-600" aria-live="polite"></p>
+            </form>
         </div>
 
     </main>
@@ -225,7 +283,7 @@
     <!-- Pantalla de error de carga -->
     <div id="load-error" class="hidden fixed inset-0 bg-slate-900/80 flex-col items-center justify-center z-50 p-4">
         <div class="modal-enter text-center max-w-xl w-full bg-white rounded-3xl p-8 shadow-2xl">
-            <div class="text-6xl mb-4">😕</div>
+            <div class="emoji text-6xl mb-4">😕</div>
             <h2 class="text-2xl font-black text-slate-800 mb-3">No pude cargar el vocabulario</h2>
             <p id="load-error-detail" class="text-slate-600 mb-6 text-sm break-words"></p>
             <div class="text-left bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm text-slate-600">
@@ -236,10 +294,21 @@
                     <li>Abriste la página con doble clic (<code class="bg-slate-200 px-1 rounded">file://</code>). El navegador bloquea la lectura de archivos locales: usa un servidor, por ejemplo <code class="bg-slate-200 px-1 rounded">python3 -m http.server</code>.</li>
                 </ul>
             </div>
+            <a href="index.html" class="mt-6 inline-flex items-center min-h-[48px] px-4 text-slate-500 font-bold text-lg underline underline-offset-4">← Volver al menú</a>
         </div>
     </div>
 
-    <!-- Modal de victoria -->
+    <!-- Selector de modo -->
+    <div id="modo-modal" class="fixed inset-0 bg-slate-900/80 hidden flex-col items-center justify-center z-50 p-4">
+        <div class="modal-enter flex flex-col max-w-xl w-full max-h-[92dvh] overflow-y-auto bg-white rounded-3xl p-6 md:p-8 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="modo-titulo">
+            <h2 id="modo-titulo" class="font-display text-3xl font-extrabold text-brand-dark text-center mb-1">¿Cómo practicamos?</h2>
+            <p id="modo-unidad" class="text-center text-slate-600 font-bold mb-5"></p>
+            <ul id="modo-lista" class="flex flex-col gap-3"></ul>
+            <a href="index.html" class="mt-5 self-center inline-flex items-center min-h-[48px] px-4 text-slate-500 font-bold text-lg underline underline-offset-4 hover:text-brand-dark">← Volver al menú</a>
+        </div>
+    </div>
+
+    <!-- Fin de ronda / fin de partida -->
     <div id="win-modal" class="fixed inset-0 bg-slate-900/80 hidden flex-col items-center justify-center z-50 p-4">
         <div class="modal-enter text-center flex flex-col items-center max-w-2xl w-full max-h-[90dvh] overflow-y-auto bg-white rounded-3xl p-8 md:p-12 shadow-2xl relative">
 
@@ -247,7 +316,7 @@
                 ¡Excelente!
             </h2>
 
-            <p id="win-summary" class="text-xl text-slate-600 font-bold mb-6">¡Completaste todas las palabras!</p>
+            <p id="win-summary" class="text-xl text-slate-600 font-bold mb-6"></p>
 
             <!-- Repaso: solo aparece si falló alguna palabra -->
             <div id="win-review" class="hidden w-full mb-6">
@@ -255,14 +324,7 @@
                 <ul id="win-review-list" class="grid gap-2 text-left max-h-60 overflow-y-auto"></ul>
             </div>
 
-            <div class="flex flex-col md:flex-row gap-3 w-full md:w-auto">
-                <button id="win-review-btn" onclick="repasarFallos()" class="hidden bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto">
-                    Repasar ▶️
-                </button>
-                <button id="win-replay-btn" onclick="initGame()" class="bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto">
-                    Jugar de nuevo ▶️
-                </button>
-            </div>
+            <div id="win-botones" class="flex flex-col md:flex-row gap-3 w-full md:w-auto"></div>
 
             <a href="index.html" class="mt-5 inline-flex items-center min-h-[48px] px-4 text-slate-500 font-bold text-lg underline underline-offset-4 hover:text-brand-dark">
                 ← Volver al menú
@@ -273,12 +335,11 @@
 
     <script>
         /* =========================================================================
-           QUIZ DE VOCABULARIO REUTILIZABLE
+           TRIVIA DE VOCABULARIO REUTILIZABLE
            -------------------------------------------------------------------------
-           El vocabulario NO está incrustado aquí. Se carga desde un archivo JSON
-           externo que se indica en la URL:
+           El vocabulario se carga desde el JSON que indica la URL:
 
-               vocabulario-unidad.html?data=words-10.json
+               vocabulario-unidad.html?data=words-10.json[&modo=escribir]
 
            Formato del JSON (ver words-10.json como referencia):
 
@@ -300,35 +361,60 @@
 
            Notas de diseño:
            - "id" NO se escribe a mano: se asigna automáticamente según la posición.
-             Así puedes insertar o borrar palabras sin renumerar nada.
            - También se acepta un array plano [ {...}, {...} ] por compatibilidad.
            - "icon" y "cat" son opcionales (tienen valores por defecto).
+           - "cat" importa: las opciones incorrectas salen de la misma categoría
+             cuando hay bastantes palabras en ella, para que haya que saberse la palabra.
            ========================================================================= */
 
         const DEFAULT_DATA_FILE = 'words-10.json';
+        const PALABRAS_POR_RONDA = 10;
         const params = new URLSearchParams(location.search);
+
+        // "Escucha primero" es solo de Reconocer: en los otros dos modos oír la
+        // palabra antes revelaría la respuesta, así que suena al acertar.
+        const MODOS = {
+            reconocer: { icono: '👀', nombre: 'Reconocer', desc: 'Escuchas la palabra en inglés y eliges qué significa.' },
+            recordar:  { icono: '🧠', nombre: 'Recordar',  desc: 'Ves la palabra en español y eliges cómo se dice en inglés.' },
+            escribir:  { icono: '✏️', nombre: 'Escribir',  desc: 'Escribes la palabra en inglés. Es lo más parecido al examen.' }
+        };
 
         let fullVocabList = [];   // Se llena tras cargar el JSON
         let categoryLabels = {};  // name -> label para el badge de categoría
+        let tituloUnidad = '';
 
+        let modo = 'reconocer';
+        let sesion = null;        // { orden: [ids], ronda, aciertos, fallos: [ids] }
+        let enRepaso = false;     // ronda de repaso: no cuenta para la sesión
+
+        let rondaActual = [];     // Palabras de la ronda en curso
         let remainingWords = [];
         let currentTarget = null;
-        let score = 0;
-        let isWaitingForNext = false; // Previene múltiples clics rápidos
-        let rondaActual = [];     // Palabras de la ronda en curso (todas o solo las falladas)
+        let score = 0;            // Aciertos a la primera en esta ronda
         let respondidas = 0;      // Preguntas terminadas, para la barra de progreso
-        let fallos = [];          // Palabras falladas al menos una vez en esta ronda
+        let fallosRonda = [];     // Palabras falladas en esta ronda
         let fallosEnEsta = 0;     // Intentos fallidos en la pregunta actual
+        let apuntada = false;     // La palabra actual ya está en fallosRonda
+        let pistas = 0;           // Letras reveladas en modo Escribir
+        let isWaitingForNext = false; // Previene múltiples clics rápidos
 
         // Elementos DOM
         const elScore = document.getElementById('score');
         const elTotal = document.getElementById('total-words');
+        const elRonda = document.getElementById('ronda-texto');
         const elProgressBar = document.getElementById('progress-bar');
         const elTargetEmoji = document.getElementById('target-emoji');
         const elTargetWord = document.getElementById('target-word');
         const elTargetCat = document.getElementById('target-category');
+        const elInstruccion = document.getElementById('instruction-text');
+        const elCard = document.getElementById('target-card');
+        const elEscuchar = document.getElementById('btn-escuchar');
         const optionsContainer = document.getElementById('options-container');
+        const elEscribir = document.getElementById('escribir');
+        const elCampo = document.getElementById('campo-escribir');
+        const elAyuda = document.getElementById('escribir-ayuda');
         const winModal = document.getElementById('win-modal');
+        const modoModal = document.getElementById('modo-modal');
 
         // Utilidad: Barajar
         function shuffleArray(array) {
@@ -338,6 +424,11 @@
                 [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
             }
             return newArr;
+        }
+
+        function mostrar(el, si) {
+            el.classList.toggle('hidden', !si);
+            el.classList.toggle('flex', si);
         }
 
         // --- CARGA Y VALIDACIÓN DEL JSON ---
@@ -354,14 +445,11 @@
 
         function showLoadError(message) {
             document.getElementById('load-error-detail').innerText = message;
-            const box = document.getElementById('load-error');
-            box.classList.remove('hidden');
-            box.classList.add('flex');
+            mostrar(document.getElementById('load-error'), true);
         }
 
         // Normaliza el JSON a la forma que espera el juego y asigna los ids.
         function normalizeVocabData(raw) {
-            // Se acepta tanto { words: [...] } como un array plano [...]
             const words = Array.isArray(raw) ? raw : raw.words;
 
             if (!Array.isArray(words)) {
@@ -391,16 +479,14 @@
             // El tema de la URL manda sobre el del JSON
             applyTheme(params.get('theme') || meta.theme || 'sky');
 
-            const title = meta.title || (meta.unit ? `Unidad ${meta.unit}` : null);
-            if (title) {
-                document.getElementById('page-title').innerText = `¡Misión Trivia! ${title} 🚀`;
-                document.title = `Trivia: ${title}`;
-            }
+            tituloUnidad = meta.title || (meta.unit ? `Unidad ${meta.unit}` : 'Trivia');
+            document.getElementById('page-title').innerText = tituloUnidad;
+            document.title = `Trivia: ${tituloUnidad}`;
             if (meta.subtitle) {
-                document.getElementById('page-subtitle').innerText = meta.subtitle;
+                const s = String(meta.subtitle);
+                document.getElementById('page-subtitle').innerText = s.charAt(0).toUpperCase() + s.slice(1);
             }
 
-            // Mapa de etiquetas de categoría (opcional)
             categoryLabels = {};
             const cats = (Array.isArray(raw) ? [] : raw.categories) || [];
             cats.forEach(c => {
@@ -421,7 +507,9 @@
                 fullVocabList = normalizeVocabData(raw);
                 applyMeta(raw);
 
-                initGame();
+                const modoUrl = params.get('modo');
+                if (MODOS[modoUrl]) empezarModo(modoUrl);
+                else abrirSelectorModo();
             } catch (error) {
                 console.error('Error cargando el vocabulario:', error);
                 elTargetWord.innerText = 'Error';
@@ -430,123 +518,308 @@
             }
         }
 
-        // --- LÓGICA DEL JUEGO ---
+        // --- PROGRESO LOCAL ---
+        // El menú lee esto para pintar estrellas, "Sigue aquí" y las palabras por
+        // repasar. Todo va en try/catch: en modo privado localStorage puede fallar,
+        // y el juego tiene que seguir funcionando igual.
+        const CLAVE_PROGRESO = 'ingles:progreso';
+        const CLAVE_ULTIMO = 'ingles:ultimo';
+        // La clave es el href tal como aparece en units.json (sin &modo=)
+        const CLAVE_JUEGO = (() => {
+            const p = new URLSearchParams(location.search);
+            p.delete('modo');
+            const q = p.toString().replace(/%2F/gi, '/');
+            return location.pathname.split('/').pop() + (q ? '?' + q : '');
+        })();
+        const claveSesion = (m) => `ingles:sesion:${CLAVE_JUEGO}:${m}`;
 
-        // Iniciar. Sin argumento juega todo el vocabulario; con una lista juega
-        // solo esas palabras (la ronda de repaso de las falladas).
-        function initGame(lista) {
-            if (fullVocabList.length === 0) return;
+        function recordarUltimo() {
+            try { localStorage.setItem(CLAVE_ULTIMO, JSON.stringify(CLAVE_JUEGO)); } catch (e) {}
+        }
 
-            winModal.classList.add('hidden');
-            winModal.classList.remove('flex');
+        function leerProgreso() {
+            try { return JSON.parse(localStorage.getItem(CLAVE_PROGRESO) || '{}') || {}; } catch (e) { return {}; }
+        }
 
-            rondaActual = Array.isArray(lista) && lista.length ? lista : fullVocabList;
-            remainingWords = shuffleArray(rondaActual);
-            score = 0;
-            respondidas = 0;
-            fallos = [];
-            isWaitingForNext = false;
+        function escribirProgreso(cambios) {
+            try {
+                const todo = leerProgreso();
+                const previo = todo[CLAVE_JUEGO] || {};
+                const nuevo = Object.assign({}, previo, cambios, { fecha: Date.now() });
+                // Las estrellas son la mejor nota, no la última
+                if (cambios.pct != null) nuevo.pct = Math.max(previo.pct || 0, cambios.pct);
+                todo[CLAVE_JUEGO] = nuevo;
+                localStorage.setItem(CLAVE_PROGRESO, JSON.stringify(todo));
+            } catch (e) {}
+        }
 
-            elTotal.innerText = rondaActual.length;
-            updateScoreUI();
+        // La sesión guarda el orden barajado y por qué ronda va: se puede salir y
+        // volver. Si el JSON cambió de tamaño, la sesión vieja no vale.
+        function leerSesion(m) {
+            try {
+                const s = JSON.parse(localStorage.getItem(claveSesion(m)) || 'null');
+                if (!s || !Array.isArray(s.orden) || s.orden.length !== fullVocabList.length) return null;
+                if (!s.orden.every(id => id >= 1 && id <= fullVocabList.length)) return null;
+                if (!(s.ronda >= 0 && s.ronda < totalRondas(s))) return null;
+                s.fallos = Array.isArray(s.fallos) ? s.fallos : [];
+                s.aciertos = s.aciertos || 0;
+                return s;
+            } catch (e) { return null; }
+        }
+        function guardarSesion() {
+            try { localStorage.setItem(claveSesion(modo), JSON.stringify(sesion)); } catch (e) {}
+        }
+        function borrarSesion(m) {
+            try { localStorage.removeItem(claveSesion(m || modo)); } catch (e) {}
+        }
 
-            // Si se reinicia desde el modal, se limpia el confeti que quede
+        function totalRondas(s) {
+            return Math.ceil(s.orden.length / PALABRAS_POR_RONDA);
+        }
+        const porId = (id) => fullVocabList[id - 1];
+
+        // --- SELECTOR DE MODO ---
+
+        function abrirSelectorModo() {
+            mostrar(winModal, false);
+            document.getElementById('modo-unidad').innerText =
+                `${tituloUnidad} · ${fullVocabList.length} palabras · rondas de ${PALABRAS_POR_RONDA}`;
+            const lista = document.getElementById('modo-lista');
+            lista.innerHTML = '';
+
+            Object.keys(MODOS).forEach(m => {
+                const info = MODOS[m];
+                const guardada = leerSesion(m);
+                const li = document.createElement('li');
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.modo = m;
+                btn.className = 'w-full flex items-center gap-4 text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand hover:bg-brand-light transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-brand';
+                btn.onclick = () => empezarModo(m);
+
+                const icono = document.createElement('span');
+                icono.className = 'emoji text-4xl shrink-0';
+                icono.setAttribute('aria-hidden', 'true');
+                icono.textContent = info.icono;
+
+                const textos = document.createElement('span');
+                textos.className = 'flex flex-col';
+                const nombre = document.createElement('span');
+                nombre.className = 'font-display text-2xl font-extrabold text-slate-800 leading-tight';
+                nombre.textContent = info.nombre;
+                const desc = document.createElement('span');
+                desc.className = 'font-bold text-slate-600';
+                desc.textContent = info.desc;
+                textos.append(nombre, desc);
+
+                if (guardada) {
+                    const seguir = document.createElement('span');
+                    seguir.className = 'mt-1 self-start text-sm font-black text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full';
+                    seguir.textContent = `Seguir · ronda ${guardada.ronda + 1} de ${totalRondas(guardada)}`;
+                    textos.appendChild(seguir);
+                }
+                btn.append(icono, textos);
+                li.appendChild(btn);
+
+                if (guardada) {
+                    const deNuevo = document.createElement('button');
+                    deNuevo.type = 'button';
+                    deNuevo.className = 'mt-1 ml-4 min-h-[40px] px-2 text-sm font-bold text-slate-500 underline underline-offset-4 hover:text-brand-dark';
+                    deNuevo.textContent = `Empezar ${info.nombre} desde el principio`;
+                    deNuevo.onclick = () => empezarModo(m, { nueva: true });
+                    li.appendChild(deNuevo);
+                }
+                lista.appendChild(li);
+            });
+
+            mostrar(modoModal, true);
+            const primero = lista.querySelector('button');
+            if (primero) primero.focus();
+        }
+
+        function empezarModo(m, opciones) {
+            modo = m;
+            document.getElementById('modo-icono').textContent = MODOS[m].icono;
+            document.getElementById('modo-nombre').textContent = MODOS[m].nombre;
+            mostrar(modoModal, false);
+
+            if (opciones && opciones.nueva) borrarSesion(m);
+            sesion = leerSesion(m);
+            if (!sesion) {
+                sesion = {
+                    orden: shuffleArray(fullVocabList.map(w => w.id)),
+                    ronda: 0,
+                    aciertos: 0,
+                    fallos: []
+                };
+                guardarSesion();
+            }
+            empezarRonda();
+        }
+
+        // --- RONDAS ---
+
+        function empezarRonda() {
+            enRepaso = false;
+            const desde = sesion.ronda * PALABRAS_POR_RONDA;
+            const ids = sesion.orden.slice(desde, desde + PALABRAS_POR_RONDA);
+            jugarLista(ids.map(porId));
+        }
+
+        function repasar(lista) {
+            enRepaso = true;
+            jugarLista(shuffleArray(lista));
+        }
+
+        function jugarLista(lista) {
+            mostrar(winModal, false);
             const capaConfeti = document.getElementById('confetti-layer');
             if (capaConfeti) capaConfeti.innerHTML = '';
 
+            rondaActual = lista;
+            remainingWords = lista.slice().reverse(); // pop() saca en el orden de la lista
+            score = 0;
+            respondidas = 0;
+            fallosRonda = [];
+            isWaitingForNext = false;
+
+            elRonda.innerText = enRepaso
+                ? 'Repaso'
+                : `Ronda ${sesion.ronda + 1} de ${totalRondas(sesion)}`;
+            elTotal.innerText = rondaActual.length;
+            updateScoreUI();
             recordarUltimo();
             loadNextQuestion();
         }
 
         function updateScoreUI() {
             elScore.innerText = score;
-            // La barra mide el avance (preguntas hechas), no los aciertos:
-            // con la puntuación honesta ya no coinciden.
-            const percentage = (respondidas / rondaActual.length) * 100;
+            // La barra mide el avance de la ronda (preguntas hechas), no los aciertos
+            const percentage = rondaActual.length ? (respondidas / rondaActual.length) * 100 : 0;
             elProgressBar.style.width = `${percentage}%`;
         }
 
+        // --- PREGUNTAS ---
+
         function loadNextQuestion() {
             if (remainingWords.length === 0) {
-                // Terminó la ronda
-                setTimeout(mostrarResultado, 500);
+                setTimeout(finDeRonda, 500);
                 return;
             }
 
-            // Tomar la siguiente palabra
             currentTarget = remainingWords.pop();
             fallosEnEsta = 0;
+            apuntada = false;
+            pistas = 0;
 
-            // Actualizar Tarjeta Izquierda
             elTargetEmoji.innerText = currentTarget.icon;
-            elTargetWord.innerText = currentTarget.en;
             elTargetCat.innerText = categoryLabels[currentTarget.cat] || currentTarget.cat;
+            elTargetWord.innerText = modo === 'reconocer' ? currentTarget.en : currentTarget.es;
+            elTargetWord.lang = modo === 'reconocer' ? 'en' : 'es';
 
-            // Reiniciar el texto de instrucción
-            const instructionEl = document.getElementById('instruction-text');
-            if(instructionEl) instructionEl.innerText = "👆 Toca la tarjeta para escuchar y desbloquear";
+            const escuchaPrimero = modo === 'reconocer';
+            elEscuchar.classList.toggle('hidden', !escuchaPrimero);
+            elEscuchar.classList.toggle('inline-flex', escuchaPrimero);
+            elCard.classList.toggle('cursor-pointer', escuchaPrimero);
+            elCard.onclick = escuchaPrimero ? (e) => { if (e.target.closest('#btn-escuchar')) return; playCurrentWordAudio(); } : null;
 
-            // Generar Opciones
-            generateOptions(currentTarget);
+            if (modo === 'escribir') {
+                optionsContainer.innerHTML = '';
+                mostrar(elEscribir, true);
+                prepararEscritura();
+                elInstruccion.innerText = '¿Cómo se escribe en inglés?';
+            } else {
+                mostrar(elEscribir, false);
+                generateOptions(currentTarget);
+                elInstruccion.innerText = escuchaPrimero
+                    ? '👆 Toca «Escuchar» para destapar las respuestas'
+                    : '¿Cómo se dice en inglés?';
+            }
             isWaitingForNext = false;
         }
 
+        // Dos opciones incorrectas. Primero de la misma categoría, para que la
+        // pregunta obligue a saberse la palabra; si no hay bastantes, del resto.
+        // Nunca dos opciones con el mismo texto.
+        function elegirDistractores(correcta, campo) {
+            const valida = w => w.id !== correcta.id && w[campo] !== correcta[campo];
+            const misma = shuffleArray(fullVocabList.filter(w => valida(w) && w.cat === correcta.cat));
+            const resto = shuffleArray(fullVocabList.filter(w => valida(w) && w.cat !== correcta.cat));
+            const elegidas = [];
+            const textos = new Set([correcta[campo]]);
+            for (const w of misma.concat(resto)) {
+                if (elegidas.length === 2) break;
+                if (textos.has(w[campo])) continue;
+                textos.add(w[campo]);
+                elegidas.push(w);
+            }
+            return elegidas;
+        }
+
         function generateOptions(correctWord) {
-            let options = [correctWord]; // Siempre incluye la correcta
+            const campo = modo === 'reconocer' ? 'es' : 'en';
+            const options = shuffleArray([correctWord, ...elegirDistractores(correctWord, campo)]);
+            const tapar = modo === 'reconocer';
 
-            // Buscar 2 incorrectas aleatorias, evitando traducciones repetidas
-            let possibleDistractors = fullVocabList.filter(
-                w => w.id !== correctWord.id && w.es !== correctWord.es
-            );
-            possibleDistractors = shuffleArray(possibleDistractors);
-
-            options.push(possibleDistractors[0]);
-            options.push(possibleDistractors[1]);
-            options = options.filter(Boolean); // Por si el vocabulario es muy corto
-
-            // Mezclar las opciones
-            options = shuffleArray(options);
-
-            // Renderizar botones
             optionsContainer.innerHTML = '';
             options.forEach(opt => {
                 const btn = document.createElement('button');
-                btn.className = 'option-btn w-full bg-white border-2 border-slate-200 text-slate-700 font-bold text-xl md:text-2xl p-6 rounded-2xl shadow-sm hover:bg-slate-50 hover:border-brand flex justify-center items-center text-center';
-                // Si la palabra es muy larga, reducir el texto un poco
-                if(opt.es.length > 20) btn.classList.add('text-lg', 'md:text-xl');
+                btn.type = 'button';
+                btn.className = 'option-btn w-full min-h-[76px] bg-white border-2 border-slate-200 text-slate-700 font-bold text-xl md:text-2xl p-5 rounded-2xl shadow-sm hover:bg-slate-50 hover:border-brand flex justify-center items-center text-center';
+                if (opt[campo].length > 20) btn.classList.add('text-lg', 'md:text-xl');
 
-                btn.innerText = opt.es;
+                btn.innerText = opt[campo];
+                btn.lang = campo;
                 if (opt.id === correctWord.id) btn.dataset.correct = '1';
-                btn.disabled = true; // Bloqueamos el botón desde el inicio
+                if (tapar) {
+                    btn.disabled = true;
+                    btn.classList.add('tapada');
+                    btn.setAttribute('aria-label', 'Respuesta tapada: escucha la palabra primero');
+                }
                 btn.onclick = () => handleAnswer(opt, btn);
                 optionsContainer.appendChild(btn);
             });
         }
 
+        function destapar() {
+            optionsContainer.querySelectorAll('button').forEach(b => {
+                b.classList.remove('tapada');
+                b.removeAttribute('aria-label');
+                if (!b.classList.contains('tried-wrong')) b.disabled = false;
+            });
+        }
+
+        // La palabra entra en el repaso una sola vez, aunque falle varias veces
+        function apuntarFallo() {
+            if (apuntada) return;
+            apuntada = true;
+            fallosRonda.push(currentTarget);
+        }
+
+        function acertar() {
+            if (fallosEnEsta === 0 && pistas === 0) score++;
+            respondidas++;
+            updateScoreUI();
+            // En Recordar y Escribir la palabra suena al acertar: así también la oye
+            if (modo !== 'reconocer') hablar(currentTarget.en);
+        }
+
         function handleAnswer(selectedOption, buttonElement) {
-            if (isWaitingForNext) return; // Evitar spam de clics
+            if (isWaitingForNext) return;
             isWaitingForNext = true;
 
             const allButtons = optionsContainer.querySelectorAll('button');
 
             if (selectedOption.id === currentTarget.id) {
-                // Respuesta Correcta. Solo puntúa si es a la primera.
                 buttonElement.classList.remove('reveal-answer');
                 buttonElement.classList.add('correct-answer');
-                if (fallosEnEsta === 0) score++;
-                respondidas++;
-                updateScoreUI();
-
-                // Deshabilitar botones temporalmente
+                acertar();
                 allButtons.forEach(b => b.disabled = true);
-
-                setTimeout(() => {
-                    loadNextQuestion();
-                }, 1000); // 1 segundo para disfrutar el verde y pasar a la siguiente
+                setTimeout(loadNextQuestion, 1000);
             } else {
-                // Respuesta Incorrecta. La palabra se apunta para el repaso una sola vez.
                 fallosEnEsta++;
-                if (fallosEnEsta === 1) fallos.push(currentTarget);
+                apuntarFallo();
                 buttonElement.classList.add('wrong-answer');
 
                 setTimeout(() => {
@@ -554,7 +827,6 @@
                     // La opción ya probada se queda apagada: volver a tocarla no enseña nada
                     buttonElement.classList.add('tried-wrong');
                     buttonElement.disabled = true;
-                    // Al segundo fallo se le enseña cuál era
                     if (fallosEnEsta >= 2) revelarCorrecta();
                     isWaitingForNext = false;
                 }, 600);
@@ -564,140 +836,276 @@
         function revelarCorrecta() {
             const correcta = optionsContainer.querySelector('button[data-correct="1"]');
             if (correcta) correcta.classList.add('reveal-answer');
-            const instructionEl = document.getElementById('instruction-text');
-            if (instructionEl) instructionEl.innerText = "Es la verde 👉 tócala para seguir";
+            elInstruccion.innerText = 'Es la verde 👉 tócala para seguir';
         }
 
-        // --- PROGRESO LOCAL ---
-        // El menú lee esto para pintar estrellas, "Sigue aquí" y las palabras por
-        // repasar. Va en try/catch: en modo privado localStorage puede fallar, y
-        // el juego tiene que seguir funcionando igual.
-        const CLAVE_PROGRESO = 'ingles:progreso';
-        const CLAVE_ULTIMO = 'ingles:ultimo';
-        // La clave es el href tal como aparece en units.json
-        const CLAVE_JUEGO = location.pathname.split('/').pop() + location.search;
+        // --- MODO ESCRIBIR ---
 
-        function recordarUltimo() {
-            try { localStorage.setItem(CLAVE_ULTIMO, JSON.stringify(CLAVE_JUEGO)); } catch (e) {}
+        // "hop / jump" acepta cualquiera de las dos. Se ignoran mayúsculas,
+        // espacios de más y signos: un niño escribiendo en el móvil no debe
+        // fallar por una mayúscula automática.
+        function normalizar(t) {
+            return String(t).toLowerCase()
+                .normalize('NFD').replace(/[̀-ͯ]/g, '')
+                .replace(/[’`]/g, "'")
+                .replace(/[^a-z0-9' ]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+        const variantes = (w) => w.en.split('/').map(normalizar).filter(Boolean);
+        const respuestaPrincipal = (w) => w.en.split('/')[0].trim();
+
+        function prepararEscritura() {
+            const r = respuestaPrincipal(currentTarget);
+            const letras = r.replace(/[^a-zA-Z]/g, '').length;
+            const palabras = r.split(/\s+/).length;
+            document.getElementById('escribir-letras').innerText =
+                palabras > 1 ? `(${palabras} palabras)` : `(${letras} letras)`;
+            elCampo.value = '';
+            elCampo.disabled = false;
+            elCampo.classList.remove('input-ok', 'input-error');
+            elAyuda.innerText = '';
+            elCampo.focus({ preventScroll: true });
         }
 
-        function guardarProgreso() {
-            try {
-                const todo = JSON.parse(localStorage.getItem(CLAVE_PROGRESO) || '{}') || {};
-                const previo = todo[CLAVE_JUEGO] || {};
-                const nuevo = Object.assign({}, previo, { pendientes: fallos.length, fecha: Date.now() });
-                // Las estrellas solo salen de rondas completas; se guarda la mejor
-                if (rondaActual === fullVocabList) {
-                    const pct = Math.round((score / rondaActual.length) * 100);
-                    nuevo.pct = Math.max(previo.pct || 0, pct);
-                }
-                todo[CLAVE_JUEGO] = nuevo;
-                localStorage.setItem(CLAVE_PROGRESO, JSON.stringify(todo));
-            } catch (e) {}
+        function comprobarEscrito() {
+            if (isWaitingForNext || modo !== 'escribir') return;
+            const valor = normalizar(elCampo.value);
+            if (!valor) { elCampo.focus(); return; }
+
+            if (variantes(currentTarget).includes(valor)) {
+                isWaitingForNext = true;
+                elCampo.classList.remove('input-error');
+                elCampo.classList.add('input-ok');
+                elCampo.value = respuestaPrincipal(currentTarget);
+                elCampo.disabled = true;
+                elAyuda.innerText = fallosEnEsta === 0 && pistas === 0 ? '¡Perfecto!' : '¡Eso es!';
+                acertar();
+                setTimeout(loadNextQuestion, 1300);
+                return;
+            }
+
+            fallosEnEsta++;
+            apuntarFallo();
+            elCampo.classList.remove('input-error');
+            void elCampo.offsetWidth; // reinicia la sacudida si falla dos veces seguidas
+            elCampo.classList.add('input-error');
+            if (fallosEnEsta >= 2) {
+                elAyuda.innerText = `Se escribe «${respuestaPrincipal(currentTarget)}». Escríbela para seguir.`;
+            } else {
+                elAyuda.innerText = 'Casi. Prueba otra vez o pide una pista 💡';
+            }
+            elCampo.select();
         }
 
-        // --- RESULTADO Y REPASO ---
-        function mostrarResultado() {
-            const total = rondaActual.length;
+        // Cada pista escribe una letra más de la respuesta. Usar pista no suma
+        // punto y manda la palabra al repaso.
+        function darPista() {
+            if (isWaitingForNext || modo !== 'escribir') return;
+            const r = respuestaPrincipal(currentTarget);
+            pistas = Math.min(pistas + 1, r.length);
+            apuntarFallo();
+            elCampo.classList.remove('input-error');
+            elCampo.value = r.slice(0, pistas);
+            elAyuda.innerText = pistas >= r.length ? 'Ya está entera: pulsa «Comprobar».' : 'Sigue tú desde aquí.';
+            elCampo.focus();
+            const fin = elCampo.value.length;
+            elCampo.setSelectionRange(fin, fin);
+        }
+
+        // --- FIN DE RONDA, FIN DE PARTIDA Y REPASO ---
+
+        function pintarLista(palabras) {
             const repaso = document.getElementById('win-review');
             const lista = document.getElementById('win-review-list');
-            const btnRepaso = document.getElementById('win-review-btn');
-            const btnOtraVez = document.getElementById('win-replay-btn');
+            lista.innerHTML = '';
+            if (!palabras.length) { repaso.classList.add('hidden'); return; }
 
-            if (fallos.length === 0) {
-                document.getElementById('win-title').innerText = '¡Excelente!';
-                document.getElementById('win-summary').innerText =
-                    total === 1 ? 'Acertaste la palabra a la primera.' : `Acertaste las ${total} a la primera.`;
-                repaso.classList.add('hidden');
-                btnRepaso.classList.add('hidden');
-                btnOtraVez.className = 'bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto';
-            } else {
-                document.getElementById('win-title').innerText = '¡Terminaste!';
-                document.getElementById('win-summary').innerText = `Acertaste ${score} de ${total} a la primera.`;
-                document.getElementById('win-review-title').innerText =
-                    fallos.length === 1 ? 'Repasa esta palabra' : `Repasa estas ${fallos.length}`;
-
-                // Se construye con textContent: los datos vienen de un JSON
-                lista.innerHTML = '';
-                fallos.forEach(w => {
-                    const li = document.createElement('li');
-                    li.className = 'flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-lg';
-                    const icono = document.createElement('span');
-                    icono.textContent = w.icon;
-                    const en = document.createElement('span');
-                    en.className = 'font-black text-brand-dark';
-                    en.textContent = w.en;
-                    const es = document.createElement('span');
-                    es.className = 'ml-auto font-bold text-slate-600 text-right';
-                    es.textContent = w.es;
-                    li.append(icono, en, es);
-                    lista.appendChild(li);
-                });
-
-                repaso.classList.remove('hidden');
-                btnRepaso.innerText = fallos.length === 1 ? 'Repasar 1 palabra ▶️' : `Repasar las ${fallos.length} ▶️`;
-                btnRepaso.classList.remove('hidden');
-                // Con repaso pendiente, "jugar de nuevo" pasa a botón secundario
-                btnOtraVez.className = 'bg-slate-100 hover:bg-slate-200 text-slate-700 px-8 py-4 rounded-2xl font-black text-xl transition-colors w-full md:w-auto';
-            }
-
-            guardarProgreso();
-            winModal.classList.remove('hidden');
-            winModal.classList.add('flex');
-            celebrar();
+            document.getElementById('win-review-title').innerText =
+                palabras.length === 1 ? 'Repasa esta palabra' : `Repasa estas ${palabras.length}`;
+            // Se construye con textContent: los datos vienen de un JSON
+            palabras.forEach(w => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-lg';
+                const icono = document.createElement('span');
+                icono.className = 'emoji';
+                icono.textContent = w.icon;
+                const en = document.createElement('span');
+                en.className = 'font-black text-brand-dark';
+                en.lang = 'en';
+                en.textContent = w.en;
+                const es = document.createElement('span');
+                es.className = 'ml-auto font-bold text-slate-600 text-right';
+                es.textContent = w.es;
+                li.append(icono, en, es);
+                lista.appendChild(li);
+            });
+            repaso.classList.remove('hidden');
         }
 
-        function repasarFallos() {
-            initGame(fallos.slice());
-        }
+        const CLASE_PRIMARIO = 'bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto';
+        const CLASE_SECUNDARIO = 'bg-slate-100 hover:bg-slate-200 text-slate-700 px-8 py-4 rounded-2xl font-black text-xl transition-colors w-full md:w-auto';
 
-        // --- LÓGICA PARA EL AUDIO (Mejorada con Google Translate TTS) ---
-        function playCurrentWordAudio() {
-            if (!currentTarget) return;
+        function mostrarResultado({ titulo, resumen, palabras, botones, confeti }) {
+            document.getElementById('win-title').innerText = titulo;
+            document.getElementById('win-summary').innerText = resumen;
+            pintarLista(palabras);
 
-            // Limpiamos el texto por si tiene barras (ej: "hop / jump") para que lo lea más natural como "hop or jump"
-            let textToSpeak = currentTarget.en.replace(/\//g, " or ");
-
-            // Usamos el servicio de Google Translate para obtener una voz humana y natural
-            const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-US&client=tw-ob&q=${encodeURIComponent(textToSpeak)}`;
-
-            // Pausar si hay un audio sonando actualmente
-            if (window.currentAudio) {
-                window.currentAudio.pause();
-            }
-
-            // Nota: el header Referer se anula desde el <meta name="referrer"> del <head>
-            // porque referrerPolicy en HTMLAudioElement no es soportado por todos los
-            // navegadores. Sin esa meta, Google devuelve 404 y caemos al TTS del sistema.
-            window.currentAudio = new Audio(url);
-
-            // Reproducir. Si por alguna razón falla la conexión, usa la voz del sistema como plan B
-            window.currentAudio.play().catch(e => {
-                console.log("Conexión a Google falló, usando voz del sistema...", e);
-                const utterance = new SpeechSynthesisUtterance(textToSpeak);
-                utterance.lang = 'en-US';
-                window.speechSynthesis.speak(utterance);
+            const caja = document.getElementById('win-botones');
+            caja.innerHTML = '';
+            botones.forEach((b, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = i === 0 ? CLASE_PRIMARIO : CLASE_SECUNDARIO;
+                btn.textContent = b.texto;
+                btn.onclick = b.accion;
+                if (b.id) btn.id = b.id;
+                caja.appendChild(btn);
             });
 
-            // DESBLOQUEAR OPCIONES AL ESCUCHAR
-            if (!isWaitingForNext) {
-                const allButtons = optionsContainer.querySelectorAll('button');
-                allButtons.forEach(b => { if (!b.classList.contains('tried-wrong')) b.disabled = false; });
-                const instructionEl = document.getElementById('instruction-text');
-                if(instructionEl) instructionEl.innerText = "¡Ahora elige la respuesta correcta!";
-            }
-
-            // Pequeña animación visual al hacer clic en la tarjeta
-            const card = document.getElementById('target-card');
-            card.classList.add('scale-95');
-            setTimeout(() => card.classList.remove('scale-95'), 150);
+            mostrar(winModal, true);
+            if (confeti) celebrar();
+            const primero = caja.querySelector('button');
+            if (primero) primero.focus({ preventScroll: true });
         }
 
-        // --- CELEBRACIÓN FINAL ---
-        // Confeti y estrellas al completar la trivia. Pasa una vez por partida,
-        // así que aquí sí cabe el adorno. Se usa WAAPI y no keyframes de CSS
-        // porque cada pieza lleva su propia trayectoria aleatoria y se borra
-        // al terminar. Caen a velocidad constante (linear), como el papel de verdad.
+        const textoAciertos = (n, total) => `Acertaste ${n} de ${total} a la primera.`;
+
+        function finDeRonda() {
+            if (enRepaso) { finDeRepaso(); return; }
+
+            sesion.aciertos += score;
+            fallosRonda.forEach(w => { if (!sesion.fallos.includes(w.id)) sesion.fallos.push(w.id); });
+            const ronda = sesion.ronda + 1;
+            const total = totalRondas(sesion);
+            const fallosDeEstaRonda = fallosRonda.slice();
+
+            if (ronda >= total) {
+                // Fin de la partida: estrellas para el menú y se cierra la sesión
+                const palabras = sesion.orden.length;
+                const pendientes = sesion.fallos.map(porId);
+                escribirProgreso({
+                    pct: Math.round((sesion.aciertos / palabras) * 100),
+                    pendientes: pendientes.length
+                });
+                borrarSesion();
+                const botones = [];
+                if (pendientes.length) {
+                    botones.push({ id: 'win-review-btn', texto: `Repasar las ${pendientes.length} ▶️`, accion: () => repasar(pendientes) });
+                }
+                botones.push({ id: 'win-replay-btn', texto: 'Jugar de nuevo ▶️', accion: () => empezarModo(modo, { nueva: true }) });
+                mostrarResultado({
+                    titulo: pendientes.length ? '¡Terminaste!' : '¡Excelente!',
+                    resumen: textoAciertos(sesion.aciertos, palabras),
+                    palabras: pendientes,
+                    botones,
+                    confeti: true
+                });
+                sesion = null;
+                return;
+            }
+
+            sesion.ronda = ronda;
+            guardarSesion();
+            const faltan = total - ronda;
+            const botones = [{ id: 'win-next-btn', texto: 'Siguiente ronda ▶️', accion: empezarRonda }];
+            if (fallosDeEstaRonda.length) {
+                botones.push({ id: 'win-review-btn', texto: `Repasar ${fallosDeEstaRonda.length === 1 ? 'esta' : 'estas ' + fallosDeEstaRonda.length}`, accion: () => repasar(fallosDeEstaRonda) });
+            }
+            mostrarResultado({
+                titulo: `¡Ronda ${ronda} lista!`,
+                resumen: `${textoAciertos(score, rondaActual.length)} ${faltan === 1 ? 'Queda 1 ronda.' : `Quedan ${faltan} rondas.`}`,
+                palabras: fallosDeEstaRonda,
+                botones,
+                confeti: fallosDeEstaRonda.length === 0
+            });
+        }
+
+        function finDeRepaso() {
+            const otraVez = fallosRonda.slice();
+            const botones = [];
+            if (otraVez.length) {
+                botones.push({ id: 'win-review-btn', texto: `Repasar ${otraVez.length === 1 ? 'esta' : 'estas ' + otraVez.length} otra vez`, accion: () => repasar(otraVez) });
+            }
+            if (sesion) {
+                // Repaso a mitad de partida: se vuelve a la ronda que tocaba
+                botones.push({ id: 'win-next-btn', texto: `Seguir con la ronda ${sesion.ronda + 1} ▶️`, accion: empezarRonda });
+            } else {
+                escribirProgreso({ pendientes: otraVez.length });
+                botones.push({ id: 'win-replay-btn', texto: 'Jugar de nuevo ▶️', accion: () => empezarModo(modo, { nueva: true }) });
+            }
+            mostrarResultado({
+                titulo: otraVez.length ? '¡Repaso hecho!' : '¡Excelente!',
+                resumen: textoAciertos(score, rondaActual.length),
+                palabras: otraVez,
+                botones,
+                confeti: otraVez.length === 0
+            });
+        }
+
+        // --- AUDIO ---
+        // Primero la voz del sistema en inglés (speechSynthesis): es oficial,
+        // funciona sin red en móviles y tablets y no depende de un endpoint ajeno.
+        // Si el sistema no tiene voz inglesa, se usa el TTS de Google Translate
+        // como reserva.
+        let vozIngles = null;
+        function buscarVoz() {
+            if (!('speechSynthesis' in window)) return;
+            const voces = speechSynthesis.getVoices();
+            vozIngles = voces.find(v => /^en[-_]US/i.test(v.lang) && v.localService)
+                || voces.find(v => /^en[-_]US/i.test(v.lang))
+                || voces.find(v => /^en/i.test(v.lang))
+                || null;
+        }
+        if ('speechSynthesis' in window) {
+            buscarVoz();
+            speechSynthesis.addEventListener('voiceschanged', buscarVoz);
+        }
+
+        function hablar(texto) {
+            const limpio = texto.replace(/\//g, ' or ');
+            if (window.currentAudio) window.currentAudio.pause();
+
+            if (vozIngles) {
+                speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(limpio);
+                u.voice = vozIngles;
+                u.lang = vozIngles.lang;
+                u.rate = 0.9; // un poco más despacio para un niño
+                speechSynthesis.speak(u);
+                return;
+            }
+
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-US&client=tw-ob&q=${encodeURIComponent(limpio)}`;
+            window.currentAudio = new Audio(url);
+            window.currentAudio.play().catch(() => {
+                if ('speechSynthesis' in window) {
+                    const u = new SpeechSynthesisUtterance(limpio);
+                    u.lang = 'en-US';
+                    speechSynthesis.speak(u);
+                }
+            });
+        }
+
+        // Escuchar en modo Reconocer: suena y destapa las respuestas
+        function playCurrentWordAudio() {
+            if (!currentTarget || modo !== 'reconocer') return;
+            hablar(currentTarget.en);
+
+            if (!isWaitingForNext) {
+                destapar();
+                if (fallosEnEsta < 2) elInstruccion.innerText = '¡Ahora elige la respuesta!';
+            }
+
+            elCard.classList.add('scale-95');
+            setTimeout(() => elCard.classList.remove('scale-95'), 150);
+        }
+
+        // --- CELEBRACIÓN ---
+        // Confeti y estrellas al terminar la partida (y en rondas perfectas).
+        // Se usa WAAPI y no keyframes de CSS porque cada pieza lleva su propia
+        // trayectoria aleatoria y se borra al terminar. Caen a velocidad
+        // constante (linear), como el papel de verdad.
         const CONFETI_COLORES = ['#facc15', '#38bdf8', '#f472b6', '#4ade80', '#fb923c', '#a78bfa'];
         const CONFETI_ESTRELLAS = ['⭐', '🌟', '✨'];
 
@@ -752,7 +1160,7 @@
             }
         }
 
-        // Iniciar al cargar: primero el JSON, luego el juego
+        // Iniciar al cargar: primero el JSON, luego el selector de modo
         window.onload = loadVocabulary;
     </script>
 </body>

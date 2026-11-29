@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "unit": "science",
+    "title": "Science · Comida y verbos",
+    "subtitle": "Comida y nutrición, el cuerpo, los dientes, verbos de acción y adjetivos",
+    "theme": "emerald"
+  },
+  "categories": [
+    {
+      "name": "Alimentos y Nutrición",
+      "label": "Alimentos y Nutrición"
+    },
+    {
+      "name": "El Cuerpo y El Agua",
+      "label": "El Cuerpo y El Agua"
+    },
+    {
+      "name": "Los Dientes",
+      "label": "Los Dientes"
+    },
+    {
+      "name": "Verbos de Acción",
+      "label": "Verbos de Acción"
+    },
+    {
+      "name": "Adjetivos",
+      "label": "Adjetivos"
+    }
+  ],
+  "words": [
+    {
+      "en": "food",
+      "es": "comida",
+      "icon": "🍎",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "nutrients",
+      "es": "nutrientes",
+      "icon": "🥗",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "energy",
+      "es": "energía",
+      "icon": "⚡",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "carbohydrates",
+      "es": "carbohidratos",
+      "icon": "🍞",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "proteins",
+      "es": "proteínas",
+      "icon": "🥩",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "fats",
+      "es": "grasas",
+      "icon": "🥑",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "vitamins",
+      "es": "vitaminas",
+      "icon": "🥕",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "minerals",
+      "es": "minerales",
+      "icon": "🥦",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "balanced diet",
+      "es": "dieta balanceada",
+      "icon": "⚖️",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "variety",
+      "es": "variedad",
+      "icon": "🍱",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "moderation",
+      "es": "moderación",
+      "icon": "🤏",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "food pyramid",
+      "es": "pirámide alimenticia",
+      "icon": "🔺",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "sugar",
+      "es": "azúcar",
+      "icon": "🍬",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "vegetables",
+      "es": "vegetales / verduras",
+      "icon": "🥒",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "fruits",
+      "es": "frutas",
+      "icon": "🍇",
+      "cat": "Alimentos y Nutrición"
+    },
+    {
+      "en": "body",
+      "es": "cuerpo",
+      "icon": "🧍",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "brain",
+      "es": "cerebro",
+      "icon": "🧠",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "stay alive",
+      "es": "mantenerse vivo",
+      "icon": "❤️",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "grow",
+      "es": "crecer",
+      "icon": "📈",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "healthy",
+      "es": "saludable",
+      "icon": "💪",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "water",
+      "es": "agua",
+      "icon": "💧",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "blood",
+      "es": "sangre",
+      "icon": "🩸",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "waste materials",
+      "es": "materiales de desecho",
+      "icon": "🗑️",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "sweat",
+      "es": "sudor",
+      "icon": "💦",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "urine",
+      "es": "orina",
+      "icon": "🚽",
+      "cat": "El Cuerpo y El Agua"
+    },
+    {
+      "en": "teeth",
+      "es": "dientes",
+      "icon": "🦷",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "milk teeth",
+      "es": "dientes de leche",
+      "icon": "🍼",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "permanent teeth",
+      "es": "dientes permanentes",
+      "icon": "💎",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "incisors",
+      "es": "incisivos",
+      "icon": "🔪",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "canines",
+      "es": "caninos",
+      "icon": "🧛",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "premolars",
+      "es": "premolares",
+      "icon": "🔨",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "molars",
+      "es": "molares",
+      "icon": "🧱",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "gums",
+      "es": "encías",
+      "icon": "👄",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "mouth",
+      "es": "boca",
+      "icon": "👅",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "dentist",
+      "es": "dentista",
+      "icon": "👨‍⚕️",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "toothbrush",
+      "es": "cepillo de dientes",
+      "icon": "🪥",
+      "cat": "Los Dientes"
+    },
+    {
+      "en": "eat",
+      "es": "comer",
+      "icon": "🍽️",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "drink",
+      "es": "beber",
+      "icon": "🥛",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "chew",
+      "es": "masticar",
+      "icon": "😬",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "grind",
+      "es": "triturar / moler",
+      "icon": "⚙️",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "swallow",
+      "es": "tragar",
+      "icon": "⬇️",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "cut",
+      "es": "cortar",
+      "icon": "✂️",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "bite",
+      "es": "morder",
+      "icon": "🍏",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "tear",
+      "es": "desgarrar",
+      "icon": "💥",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "crush",
+      "es": "aplastar",
+      "icon": "💢",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "brush",
+      "es": "cepillar",
+      "icon": "🪥",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "floss",
+      "es": "usar hilo dental",
+      "icon": "🧵",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "break down",
+      "es": "descomponer",
+      "icon": "🧩",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "replace",
+      "es": "reemplazar",
+      "icon": "🔄",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "visit",
+      "es": "visitar",
+      "icon": "🚶",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "take care",
+      "es": "cuidar",
+      "icon": "🛡️",
+      "cat": "Verbos de Acción"
+    },
+    {
+      "en": "sharp",
+      "es": "afilado",
+      "icon": "🗡️",
+      "cat": "Adjetivos"
+    },
+    {
+      "en": "pointed",
+      "es": "puntiagudo",
+      "icon": "📌",
+      "cat": "Adjetivos"
+    },
+    {
+      "en": "flat",
+      "es": "plano",
+      "icon": "📏",
+      "cat": "Adjetivos"
+    },
+    {
+      "en": "clean",
+      "es": "limpio",
+      "icon": "✨",
+      "cat": "Adjetivos"
+    }
+  ]
+}

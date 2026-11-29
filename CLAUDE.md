@@ -30,8 +30,15 @@ deduce leyendo el código.
   `words-NN.json` (traducir una palabra) y `trivia.html` carga `riddles-NN.json` (leer
   una pista y adivinar). Ejercitan destrezas distintas: recuerdo léxico frente a
   comprensión lectora. Una unidad nueva es un JSON nuevo, nunca un HTML nuevo.
-  El resto de juegos sigue con arrays inline: mira qué modelo usa el archivo antes
-  de tocar datos.
+  Science también va por JSON (`words-science-*.json`); `triviaScience.html` y
+  `vocabulario-science.html` son solo redirecciones para no romper enlaces viejos.
+  Solo las flashcards (`vocabulario.html`) siguen con array inline.
+- **La trivia se juega en rondas de 10 y en tres modos** (Reconocer, Recordar,
+  Escribir). El "escucha primero" solo aplica a Reconocer: en los otros dos oír la
+  palabra antes daría la respuesta, así que suena **al acertar**. No lo "arregles"
+  poniendo el botón de escuchar en todos los modos. La sesión se guarda en
+  `localStorage` (`ingles:sesion:<href>:<modo>`) y se invalida sola si el JSON
+  cambia de tamaño.
 - **Se publica en GitHub Pages** (hay `.nojekyll`). Todo tiene que funcionar como
   ficheros estáticos servidos tal cual. Ojo: `index.html` y las dos páginas
   reutilizables usan `fetch`, así que abrirlas con doble clic (`file://`) falla por

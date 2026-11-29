@@ -89,6 +89,36 @@ siendo para niños. "Moderno" aquí no quiere decir sobrio ni editorial. Quiere 
   - **Verificado en Chromium**: orden, examen, filtros, una partida completa que
     guarda estrellas y "Sigue aquí", y `localStorage` bloqueado; más el verificador
     del repo, incluida la guardia de regresión del hover.
+- **Fase 3 completa, salvo el juego de emparejar (punto 6)**, que espera a que se
+  decida su forma. Todo en `vocabulario-unidad.html`:
+  - **Rondas de 10** con "Ronda N de M" en la cabecera, barra por ronda y una
+    pantalla de pausa entre rondas ("¡Ronda 2 lista! Quedan 7 rondas"), con
+    Siguiente ronda y Repasar las falladas de esa ronda. Confeti solo en rondas
+    perfectas y al final.
+  - **Sesión guardada** en `localStorage` por juego y modo: orden barajado, ronda y
+    falladas. Al volver, el selector dice "Seguir · ronda 3 de 9" y ofrece empezar
+    de cero. Se invalida si el JSON cambia de tamaño y se borra al terminar.
+  - **Distractores de la misma categoría**, completando con otras si no llegan, y
+    sin dos opciones con el mismo texto.
+  - **Tres modos** con un selector al entrar (y `&modo=` para saltarlo):
+    Reconocer, Recordar y Escribir. En Escribir se ignoran mayúsculas, espacios y
+    signos, se acepta cualquier variante de `a / b`, cada 💡 Pista escribe una letra
+    más (y cuenta como fallo), y al segundo fallo se enseña la palabra y hay que
+    teclearla para seguir.
+  - **Audio**: botón 🔊 Escuchar grande; las opciones salen **tapadas** (fondo del
+    color de marca, borde discontinuo y 🔒), no grises. `speechSynthesis` con voz
+    `en-US` primero, Translate solo de reserva. El "escucha primero" es solo de
+    Reconocer: en Recordar y Escribir la palabra suena **al acertar**, porque antes
+    daría la respuesta. Así se sigue oyendo cada palabra.
+  - **Escritorio**: tarjeta y opciones ocupan la altura útil a 1280×800 sin scroll.
+  - **Fase 4.1 adelantada (J11)**: Science pasa a `words-science-cuerpo.json` y
+    `words-science-comida.json`. `triviaScience.html` y `vocabulario-science.html`
+    no se borran: quedan como redirecciones para no romper marcadores. Queda una
+    sola copia del motor.
+  - **Verificado en Chromium** (390 px y 1280 px): rondas, pausa, salir y volver,
+    repaso a mitad de partida, fin de partida con progreso y sesión borrada, los
+    tres modos, pistas, normalización, distractores (28 de 28 de la misma
+    categoría) y las redirecciones; más el verificador del repo.
 
 ---
 
@@ -136,14 +166,14 @@ La página parece una plantilla porque **lo es en tres capas**:
 | J1 | ~~No hay forma de volver al menú.~~ **Resuelto** en la fase 1 (§0). | — | Hecho |
 | J2 | ~~La puntuación no mide nada.~~ **Resuelto:** solo cuenta el primer intento, y hay resumen y repaso (§0). | — | Hecho |
 | J3 | ~~**El premio final está roto.**~~ **Resuelto:** se quitó el cuento de IA y ahora cae confeti (§0). | — | Hecho |
-| J4 | Sesiones de 52 a 89 preguntas seguidas, sin pausas ni guardado. A los 9 años la atención sostenida ronda los 10 minutos. | `initGame` usa toda la lista | Alta |
-| J5 | Solo hay una dirección (inglés → español) y solo se **reconoce**. El examen pide **escribir** las palabras (los workbooks se rellenan a mano). | — | Alta |
-| J6 | Las opciones bloqueadas hasta escuchar se ven grises, como si estuvieran rotas. El texto que lo explica es diminuto y gris. | captura | Media |
-| J7 | Los distractores son aleatorios de toda la lista: "axe" frente a "rápido" se resuelve sin saber la palabra. Si fueran de la misma categoría ("axe" frente a "cuña" y "martillo"), la pregunta obligaría a saberla. | `generateOptions` | Media |
+| J4 | ~~Sesiones de 52 a 89 preguntas seguidas.~~ **Resuelto:** rondas de 10 con pausa y sesión guardada (§0). | — | Hecho |
+| J5 | ~~Solo hay una dirección y solo se reconoce.~~ **Resuelto:** modos Recordar y Escribir (§0). | — | Hecho |
+| J6 | ~~Las opciones bloqueadas se ven grises.~~ **Resuelto:** opciones tapadas con 🔒 y botón 🔊 grande (§0). | — | Hecho |
+| J7 | ~~Distractores aleatorios de toda la lista.~~ **Resuelto:** salen de la misma categoría (§0). | — | Hecho |
 | J8 | ~~No se muestra la respuesta correcta.~~ **Resuelto:** se revela en verde al segundo fallo (§0). | — | Hecho |
-| J9 | El audio depende de `translate.google.com/translate_tts` con `client=tw-ob`, un endpoint no oficial. Puede dejar de funcionar sin aviso. | línea ~505 | Media |
-| J10 | En escritorio la tarjeta y las opciones flotan en mitad de una pantalla vacía. La cabecera ocupa el 25 % de la pantalla y repite el título. | captura de 1280 | Baja |
-| J11 | `vocabulario-science.html` y `triviaScience.html` son **el mismo juego** (los dos dicen "¡Misión Trivia!") con datos dentro del HTML. Son tres copias del motor que hay que mantener a mano. | capturas | Media (deuda) |
+| J9 | ~~El audio depende de un endpoint no oficial.~~ **Resuelto:** `speechSynthesis` primero, Translate de reserva (§0). | — | Hecho |
+| J10 | ~~En escritorio la tarjeta flota en una pantalla vacía.~~ **Resuelto** (§0). | — | Hecho |
+| J11 | ~~Tres copias del motor de trivia.~~ **Resuelto:** Science va por JSON y las dos páginas redirigen (§0). | — | Hecho |
 
 ### Parejas — eliminado
 
@@ -227,7 +257,7 @@ que antes se haga la fase 4.
    "Unidad N". Es un cambio en `publicar-unidad`; hay que publicarlo después de editar
    (trampa 1 de CLAUDE.md). (M7)
 
-### Fase 3 — Juegos que enseñan
+### Fase 3 — Juegos que enseñan ✅ hecha salvo el punto 6 (ver §0)
 
 1. **Rondas de 10 palabras** con barra de progreso por ronda y pausa entre rondas.
    El avance se guarda: se puede salir y volver. (J4)
@@ -258,9 +288,9 @@ que antes se haga la fase 4.
 
 ### Fase 4 — Consolidar (menos copias, menos deuda)
 
-1. Pasar los datos de Science a `words-science-1.json` / `words-science-2.json` y
-   **borrar** `triviaScience.html` y `vocabulario-science.html`. Así queda una sola
-   copia del motor de trivia. (J11)
+1. ✅ **Hecho en la fase 3.** Science pasó a `words-science-cuerpo.json` y
+   `words-science-comida.json`; las dos páginas viejas quedan como redirecciones.
+   Una sola copia del motor de trivia. (J11)
 2. Hacer `vocabulario.html` (flashcards) reutilizable con `?data=words-NN.json`,
    igual que la trivia. Así cada unidad publicada por el bot tiene sus tarjetas sin
    tocar HTML. Hay que quitar el donut y el texto de adulto. (F1, F2)
