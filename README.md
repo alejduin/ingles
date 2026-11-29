@@ -8,7 +8,6 @@ A suite of interactive, client-side web applications designed to help Spanish-sp
 
 | Game | File | Type | Vocabulary |
 |------|------|------|------------|
-| **Vocabulario** | [`vocabulario.html`](https://alejduin.github.io/ingles/vocabulario.html) | Flashcard dashboard with flip cards and progress chart | Unit 5: Insects, Adjectives, -le words, Verbs, Nature (36 words) |
 | **Trivia Unidad 5** | [`vocabulario-unidad.html?data=words-05.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-05.json) | Reusable multiple-choice quiz | Unit 5: Adjectives, Colors, Animals, Nature, Clothing, Verbs (89 words) |
 | **Trivia Unidad 1** | [`vocabulario-unidad.html?data=words-01.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-01.json) | Reusable multiple-choice quiz | Unit 1: Events, Sports, Feelings (-ed), Descriptions (-ing) (26 words) |
 | **Trivia Unidad 2** | [`vocabulario-unidad.html?data=words-02.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-02.json) | Reusable multiple-choice quiz | Unit 2: Actions, Nature, Gerunds (27 words) |
@@ -18,7 +17,7 @@ A suite of interactive, client-side web applications designed to help Spanish-sp
 | **Science · Sentidos y cuerpo** | [`vocabulario-unidad.html?data=words-science-cuerpo.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-science-cuerpo.json) | Reusable multiple-choice quiz | Science: Senses, Organ Systems, Food/Nutrients, Teeth (50 words) |
 | **Science · Comida y verbos** | [`vocabulario-unidad.html?data=words-science-comida.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-science-comida.json) | Reusable multiple-choice quiz | Science: Food/Body, Teeth, Action Verbs, Adjectives (55 words) |
 
-Every word-quiz entry also gets a **Unir** (matching) button in the menu: [`emparejar.html?data=words-NN.json`](https://alejduin.github.io/ingles/emparejar.html?data=words-05.json), same JSON, nothing to add to `units.json`.
+Every word-quiz entry also gets two more buttons in the menu, built from the same JSON with nothing to add to `units.json`: **Tarjetas** (flashcards, [`vocabulario.html?data=words-NN.json`](https://alejduin.github.io/ingles/vocabulario.html?data=words-05.json)) before it and **Unir** (matching, [`emparejar.html?data=words-NN.json`](https://alejduin.github.io/ingles/emparejar.html?data=words-05.json)) after it.
 
 The old `vocabulario-science.html` and `triviaScience.html` are now one-line redirects to the two Science entries above, so bookmarks keep working.
 
@@ -30,7 +29,7 @@ The old `vocabulario-science.html` and `triviaScience.html` are now one-line red
 
 ### Game Mechanics
 
-- **Flashcards** (`vocabulario.html`): Click cards to flip between English and Spanish. A doughnut chart shows category progress.
+- **Tarjetas** (`vocabulario.html`): flip cards with the emoji and the English word; tap to see the Spanish. A 🔊 button on each card speaks the word without flipping it. Topic filters come from the JSON's `cat` (a sliding row on phones). The old `vocabulario.html` link with no `?data=` opens Unit 5.
 - **Trivia** (`vocabulario-unidad.html`): played in **rounds of 10**, with a pause screen between rounds. The order and current round are saved, so the child can leave and pick up where they stopped. Three modes from the same `words-NN.json`, chosen at the start (or with `&modo=`):
   - **Reconocer** — English → Spanish. Listening first is mandatory by design: the options stay covered (🔒) until the 🔊 button or the card is tapped.
   - **Recordar** — Spanish → English, options in English. No listen button (it would give the answer away); the word is spoken after a correct answer instead.
@@ -45,7 +44,6 @@ The old `vocabulario-science.html` and `triviaScience.html` are now one-line red
 
 - **HTML / CSS / JavaScript** — no frameworks or bundlers
 - **Tailwind CSS** (CDN) — utility-first styling
-- **Chart.js** (CDN) — progress doughnut chart (vocabulario.html only)
 - **Google Fonts** — Baloo 2 (headings), Nunito (text), Noto Color Emoji (consistent emoji across systems)
 - **Google Translate TTS** — audio pronunciation
 - **Web Speech API** — fallback TTS
@@ -115,13 +113,7 @@ Notes:
 - A plain array and the older `"correct_answer": "string"` field are both still accepted, so files written before this schema keep working.
 - Validation is strict and the error names the offending question, e.g. *"La pregunta 3 repite «taxi» como correcta e incorrecta a la vez"*.
 
-**3. Legacy inline list** — the flashcards (`vocabulario.html`) still keep the vocabulary as an inline `fullVocabList` array:
-
-```js
-{ id: Number, en: "English", es: "Español", icon: "emoji", cat: "category" }
-```
-
-To add or edit words there, modify the `fullVocabList` array in that HTML file.
+There are no inline word lists left: every game reads a JSON file.
 
 ## Project Structure
 
@@ -129,7 +121,7 @@ To add or edit words there, modify the `fullVocabList` array in that HTML file.
 ingles/
 ├── index.html                    # landing page, builds its menu from units.json
 ├── units.json                    # manifest: games, units, next exam
-├── vocabulario.html              # Flashcards Unit 5 (Chart.js dashboard)
+├── vocabulario.html              # Reusable flashcards, same words-*.json
 ├── trivia.html                   # Reusable riddle quiz, reads ?data=<file>.json
 ├── vocabulario-unidad.html       # Reusable word quiz, reads ?data=<file>.json
 ├── emparejar.html                # Reusable matching game, same words-*.json
@@ -196,8 +188,9 @@ Both read their content from an external JSON chosen with `?data=`, so a new uni
 | `vocabulario-unidad.html` | Translate a single English word into Spanish | `words-NN.json` |
 | `trivia.html` | Read an English clue and pick what it describes | `riddles-NN.json` |
 | `emparejar.html` | Match English and Spanish words in two columns | `words-NN.json` (the same files as the word quiz) |
+| `vocabulario.html` | Flip cards to study before playing | `words-NN.json` (the same files as the word quiz) |
 
-They exercise different skills. The word quiz drills vocabulary recall; the riddle quiz drills reading comprehension, since the answer is only reachable by understanding a whole sentence. Keep them separate rather than merging them. `emparejar.html` reuses the word-quiz data on purpose: same words, a different, faster exercise. The menu adds its button automatically next to each `vocabulario-unidad.html` entry.
+They exercise different skills. The word quiz drills vocabulary recall; the riddle quiz drills reading comprehension, since the answer is only reachable by understanding a whole sentence. Keep them separate rather than merging them. `emparejar.html` and `vocabulario.html` reuse the word-quiz data on purpose: same words, different exercises. The menu adds their buttons automatically around each `vocabulario-unidad.html` entry (`conDerivados` in `index.html`), in the order Tarjetas, Trivia, Unir: study first, then practise.
 
 Both accept `?theme=` to override the palette (`sky`, `amber`, `emerald`, `violet`, `rose`).
 
@@ -227,11 +220,11 @@ It writes `words-NN.json`, `riddles-NN.json`, and merges the new cards into `uni
 
 | Files | Brand Color |
 |-------|-------------|
-| `vocabulario.html` | Amber/Yellow |
+| `vocabulario.html` | Amber/Yellow (fixed; category colours on the cards) |
 | `vocabulario-unidad.html` (default), `trivia.html` (default) | Sky Blue |
 | Science JSON files (`meta.theme`) | Green |
 
-The two reusable pages take their palette from `meta.theme` in the JSON, overridable with `?theme=`. The rest hardcode theirs.
+The word quiz, Unir and the riddle quiz take their palette from `meta.theme` in the JSON, overridable with `?theme=`. The rest hardcode theirs.
 
 ## License
 

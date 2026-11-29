@@ -107,20 +107,6 @@
       "ariaLabel": "Jugar Trivia del examen del tercer trimestre, unidades 15 a 17: plantas y direcciones"
     },
     {
-      "title": "Flashcards – Unit 5",
-      "href": "vocabulario.html",
-      "icon": "📚",
-      "iconLabel": "libros",
-      "desc": "Voltea tarjetas con emojis y aprende palabras de insectos, adjetivos, verbos y más.",
-      "category": "vocabulario",
-      "badge": "Vocabulario",
-      "count": "36 palabras",
-      "theme": "amber",
-      "recommended": true,
-      "ariaLabel": "Jugar Flashcards Unit 5: voltea tarjetas y aprende vocabulario con emojis",
-      "unit": "5"
-    },
-    {
       "title": "Trivia – Unit 5",
       "href": "vocabulario-unidad.html?data=words-05.json",
       "icon": "🎯",

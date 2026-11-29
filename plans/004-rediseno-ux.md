@@ -125,6 +125,21 @@ siendo para niños. "Moderno" aquí no quiere decir sobrio ni editorial. Quiere 
     examen) sin tocar `units.json` ni el bot. Verificado: cabe sin scroll en
     390×844 incluso con las 6 traducciones más largas de Science, texto de 18 px,
     nada cortado.
+- **Fase 4 completa.** `vocabulario.html` (Tarjetas) lee `?data=words-NN.json`:
+  - Fuera el donut, Chart.js, el texto de adulto, el pie y los comentarios de
+    plantilla. Queda: título, una línea de instrucciones, filtros por tema
+    (sacados de `cat`; en el móvil una fila deslizable, porque 18 temas en varias
+    filas tapaban las tarjetas) y las tarjetas que se voltean.
+  - Cada tarjeta lleva 🔊 para oír la palabra sin voltearla. Las palabras largas
+    usan letra algo menor para no salirse.
+  - Las 36 palabras escritas a mano de la Unidad 5 se sustituyen por
+    `words-05.json`: 31 ya estaban ahí; las 5 que faltan son genéricas ("sit",
+    "sleep", "colors", "make noise", "play / sing").
+  - `vocabulario.html` sin `?data=` redirige a `?data=words-05.json`.
+  - El menú pone las Tarjetas delante de cada trivia (y en el examen) igual que
+    Unir, y se quitó la entrada `vocabulario.html` de `units.json`.
+  - **Verificado en Chromium**: las 11 unidades sin ninguna cara desbordada,
+    filtros, volteo, 🔊, redirección, orden del menú; más el verificador.
 
 ---
 
@@ -194,8 +209,8 @@ Se borró (§0). Lo que fallaba sirve de requisito para el sustituto (fase 3.6):
 
 | # | Problema | Gravedad |
 |---|---|---|
-| F1 | Empieza con un gráfico de donut de categorías y un texto de adulto ("Bienvenido a tu panel interactivo de estudio"). Un niño de 9 años no necesita saber cómo se reparte el vocabulario. | Alta |
-| F2 | Solo trae la Unidad 5, con datos dentro del HTML | Media |
+| F1 | ~~Empieza con un donut y un texto de adulto.~~ **Resuelto** en la fase 4: fuera el donut, Chart.js y el texto (§0). | Hecho |
+| F2 | ~~Solo trae la Unidad 5, con datos dentro del HTML.~~ **Resuelto:** lee `?data=words-NN.json` y el menú la pone en cada unidad (§0). | Hecho |
 
 ---
 
@@ -292,12 +307,12 @@ que antes se haga la fase 4.
    - Por ejemplo: dos columnas (inglés | español) en las que se toca una palabra de
      cada lado y se unen. Es más directo con el dedo que voltear cartas.
 
-### Fase 4 — Consolidar (menos copias, menos deuda)
+### Fase 4 — Consolidar (menos copias, menos deuda) ✅ hecha (ver §0)
 
 1. ✅ **Hecho en la fase 3.** Science pasó a `words-science-cuerpo.json` y
    `words-science-comida.json`; las dos páginas viejas quedan como redirecciones.
    Una sola copia del motor de trivia. (J11)
-2. Hacer `vocabulario.html` (flashcards) reutilizable con `?data=words-NN.json`,
+2. ✅ **Hecho** (ver §0). Hacer `vocabulario.html` (flashcards) reutilizable con `?data=words-NN.json`,
    igual que la trivia. Así cada unidad publicada por el bot tiene sus tarjetas sin
    tocar HTML. Hay que quitar el donut y el texto de adulto. (F1, F2)
    - Ojo: esto añade una "página reutilizable" más, y el emparejar de la fase 3.6

@@ -3,318 +3,353 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231E3A8A'/><text x='50' y='70' font-size='58' text-anchor='middle'>📘</text></svg>">
-    <title>Unit 5: Interactive Study Hub</title>
+    <!-- Necesario para el TTS de reserva de Google: /translate_tts responde 404
+         si la petición trae un Referer con dominio externo (anti-hotlinking). -->
+    <meta name="referrer" content="no-referrer">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231E3A8A'/><text x='50' y='70' font-size='58' text-anchor='middle'>🃏</text></svg>">
+    <title>Tarjetas: English Explorer</title>
+    <script>
+        // Sin ?data= es un enlace viejo (antes solo había Unidad 5): se completa
+        // para que el progreso y "Sigue aquí" usen siempre la misma clave.
+        if (!new URLSearchParams(location.search).get('data')) {
+            location.replace('vocabulario.html?data=words-05.json');
+        }
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;900&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['Nunito', 'sans-serif'],
+                        display: ['"Baloo 2"', 'Nunito', 'sans-serif']
                     },
                     colors: {
                         brand: {
                             light: '#fef3c7',
                             DEFAULT: '#f59e0b',
-                            dark: '#d97706',
+                            dark: '#b45309',
                         }
                     }
                 }
-            },
-            plugins: [
-                // Variante "fine": aplica solo donde hay hover real y puntero fino.
-                // En táctil el navegador sintetiza :hover al tocar y el elemento
-                // se queda desplazado hasta que tocas en otro sitio.
-                function ({ addVariant }) {
-                    addVariant('fine', '@media (hover: hover) and (pointer: fine)');
-                }
-            ]
+            }
         }
     </script>
     <style>
-        body { background-color: #fef8e7; }
-        .chart-container {
+        body { background-color: #fffbeb; }
+        .emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; font-weight: 400; }
+
+        .tarjeta { position: relative; perspective: 1000px; }
+        .giro {
             position: relative;
             width: 100%;
-            max-width: 400px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 300px;
-            max-height: 350px;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
         }
-        .perspective-1000 { perspective: 1000px; }
-        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
-        .backface-hidden { backface-visibility: hidden; }
-        .rotate-y-180 { transform: rotateY(180deg); }
-        .card-container.flipped .transform-style-3d { transform: rotateY(180deg); }
+        .tarjeta.volteada .giro { transform: rotateY(180deg); }
+        .cara {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+        .cara.detras { transform: rotateY(180deg); color: #fff; }
+        .voltear {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 1rem;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .voltear:focus-visible { outline: 4px solid var(--color-cat, #b45309); outline-offset: 3px; }
+        .oir {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 2;
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            display: grid;
+            place-items: center;
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            font-size: 1.25rem;
+            transition: opacity 150ms ease;
+        }
+        .oir:focus-visible { outline: 4px solid #b45309; outline-offset: 2px; }
+        /* Por detrás se ve el español: el altavoz se aparta para no tapar */
+        .tarjeta.volteada .oir { opacity: 0; pointer-events: none; }
 
         /* El giro es la mecánica de la tarjeta, no se puede sustituir por un fundido:
            sin transición el cambio de cara es instantáneo, que es lo correcto aquí. */
         @media (prefers-reduced-motion: reduce) {
-            .transform-style-3d { transition: none; }
+            .giro { transition: none; }
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center py-4 px-4">
 
-    <!-- Chosen Palette: Warm Neutrals & Playful Accents (Amber/Yellow/Orange) -->
-    <!-- Application Structure Plan: The SPA is designed as an interactive "Flashcard Dashboard" tailored for an 8-year-old. It begins with a visual overview (Chart.js) to show the scope of study, reducing anxiety by chunking the vocabulary. The core is a filterable grid of interactive flip-cards. This structure shifts learning from passive reading to active recall (flipping cards) and categorical association (filters), which is the most effective way for children to memorize vocabulary. -->
-    <!-- Visualization & Content Choices: 1. Overview -> Goal: Show study scope -> Viz: Chart.js Doughnut Chart -> Interaction: Hover for exact numbers -> Justification: Helps the child understand how many words belong to each group. 2. Vocabulary Data -> Goal: Memorization -> Presentation: 3D Flip Cards with Emojis -> Interaction: Click to flip, click filters to sort -> Justification: Emojis provide instant visual association without needing external files (adhering to NO SVG/raster), and the physical act of "flipping" a digital card reinforces memory through active participation. -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- Tarjetas: se ve el emoji y la palabra en inglés, se toca para ver el español.
+         Lee el mismo words-NN.json que la trivia y Unir. -->
 
-    <header class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center gap-3">
-            <a href="index.html" class="shrink-0 inline-flex items-center min-h-[48px] px-4 rounded-2xl bg-slate-100 text-slate-700 font-black text-lg hover:bg-slate-200 transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand">
+    <header class="mb-4 w-full max-w-6xl">
+        <nav class="flex items-center gap-3 mb-2" aria-label="Navegación">
+            <a href="index.html" class="shrink-0 inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-black text-lg shadow-sm hover:border-brand hover:text-brand-dark transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand">
                 ← Menú
             </a>
-            <h1 class="text-2xl md:text-3xl font-extrabold text-brand-dark flex items-center gap-2">
-                <span>📚</span> Unit 5: English Explorer
-            </h1>
-            <div class="text-sm font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-                36 Palabras
-            </div>
-        </div>
+            <h1 id="page-title" class="flex-1 min-w-0 font-display text-2xl md:text-3xl font-extrabold text-brand-dark leading-tight break-words">Tarjetas</h1>
+        </nav>
+        <p class="text-base font-bold text-slate-600">
+            <span id="contador" class="inline-block font-black text-brand-dark bg-brand-light px-3 py-0.5 rounded-full mr-1"></span>
+            Mira la palabra e intenta recordar qué significa. Toca la tarjeta para comprobarlo.
+            <span class="emoji" aria-hidden="true">🔊</span> la dice en voz alta.
+        </p>
     </header>
 
-    <main class="flex-grow w-full max-w-6xl mx-auto px-4 py-8 space-y-12">
-
-        <section class="bg-white rounded-3xl p-6 md:p-10 shadow-md border border-amber-100">
-            <h2 class="text-2xl font-bold mb-4 text-slate-700">Tu Misión de Aprendizaje 🚀</h2>
-            <p class="text-lg text-slate-600 mb-8">
-                Bienvenido a tu panel interactivo de estudio. Aquí encontrarás todo el vocabulario de la Unidad 5 sobre Insectos y el Mundo que nos rodea. El gráfico de abajo te muestra cómo están divididas tus nuevas palabras. ¡Usa este panel para saber en qué categoría eres un experto y cuál necesitas repasar más!
-            </p>
-
-            <div class="flex flex-col md:flex-row items-center gap-8 bg-brand-light/30 p-6 rounded-2xl">
-                <div class="w-full md:w-1/2">
-                    <div class="chart-container">
-                        <canvas id="categoryChart"></canvas>
-                    </div>
-                </div>
-                <div class="w-full md:w-1/2 space-y-4">
-                    <h3 class="text-xl font-bold text-brand-dark">¿Cómo estudiar?</h3>
-                    <ul class="space-y-3 text-lg text-slate-700">
-                        <li class="flex items-start gap-3">
-                            <span class="text-2xl">👇</span>
-                            <span><strong>Paso 1:</strong> Selecciona una categoría en los botones de abajo.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-2xl">👀</span>
-                            <span><strong>Paso 2:</strong> Mira el emoji y la palabra en inglés. Trata de recordar qué significa.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-2xl">👆</span>
-                            <span><strong>Paso 3:</strong> ¡Haz clic en la tarjeta! Se dará la vuelta y te mostrará la respuesta en español.</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <section>
-            <div class="text-center mb-8">
-                <h2 class="text-3xl font-extrabold text-slate-800 mb-4">Tarjetas de Memoria Mágicas ✨</h2>
-                <p class="text-lg text-slate-600">Haz clic en los botones para filtrar las palabras. Haz clic en las tarjetas para ver la traducción.</p>
-            </div>
-
-            <div class="flex flex-wrap justify-center gap-3 mb-10" id="filter-container">
-            </div>
-
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="flashcard-container">
-            </div>
-        </section>
-
+    <main class="w-full max-w-6xl flex-grow">
+        <!-- En el móvil, una sola fila que se desliza: 18 temas en varias filas
+             empujaban las tarjetas fuera de la pantalla. La última pastilla
+             cortada en el borde indica que hay más. -->
+        <div class="flex flex-nowrap sm:flex-wrap gap-2 mb-5 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto pb-1" id="filtros" role="group" aria-label="Filtrar por tema"></div>
+        <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4" id="tarjetas"></ul>
     </main>
 
-    <footer class="bg-white py-8 text-center text-slate-500 font-semibold mt-12 border-t border-slate-200">
-        <p>¡Tú puedes lograrlo! Sigue practicando todos los días. 🌟</p>
-    </footer>
+    <!-- Pantalla de error de carga -->
+    <div id="load-error" class="hidden fixed inset-0 bg-slate-900/80 flex-col items-center justify-center z-50 p-4">
+        <div class="text-center max-w-xl w-full bg-white rounded-3xl p-8 shadow-2xl">
+            <div class="emoji text-6xl mb-4">😕</div>
+            <h2 class="text-2xl font-black text-slate-800 mb-3">No pude cargar el vocabulario</h2>
+            <p id="load-error-detail" class="text-slate-600 mb-6 text-sm break-words"></p>
+            <div class="text-left bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm text-slate-600">
+                <p class="font-bold mb-2">Posibles causas:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>El archivo indicado en <code class="bg-slate-200 px-1 rounded">?data=</code> no existe o tiene otro nombre.</li>
+                    <li>El JSON tiene un error de sintaxis (una coma de más, comillas faltantes).</li>
+                    <li>Abriste la página con doble clic (<code class="bg-slate-200 px-1 rounded">file://</code>). El navegador bloquea la lectura de archivos locales: usa un servidor, por ejemplo <code class="bg-slate-200 px-1 rounded">python3 -m http.server</code>.</li>
+                </ul>
+            </div>
+            <a href="index.html" class="mt-6 inline-flex items-center min-h-[48px] px-4 text-slate-500 font-bold text-lg underline underline-offset-4">← Volver al menú</a>
+        </div>
+    </div>
 
     <script>
-        const vocabData = [
-            { id: 1, en: "Ladybug", es: "Mariquita", cat: "Insectos", icon: "🐞" },
-            { id: 2, en: "Cricket", es: "Grillo", cat: "Insectos", icon: "🦗" },
-            { id: 3, en: "Grasshopper", es: "Saltamontes", cat: "Insectos", icon: "🦗" },
-            { id: 4, en: "Beetle", es: "Escarabajo", cat: "Insectos", icon: "🪲" },
-            { id: 5, en: "Katydid", es: "Esperanza", cat: "Insectos", icon: "🍃" },
-            { id: 6, en: "Bee", es: "Abeja", cat: "Insectos", icon: "🐝" },
-            { id: 7, en: "Butterfly", es: "Mariposa", cat: "Insectos", icon: "🦋" },
-            { id: 8, en: "Kangaroo", es: "Canguro", cat: "Insectos", icon: "🦘" },
-            { id: 9, en: "Turtle", es: "Tortuga", cat: "Insectos", icon: "🐢" },
+        /* =========================================================================
+           TARJETAS REUTILIZABLES
+               vocabulario.html?data=words-10.json
+           Mismo formato que vocabulario-unidad.html (ver el comentario de allí).
+           El menú añade el botón "Tarjetas" solo, a partir de cada trivia.
+           ========================================================================= */
 
-            { id: 10, en: "Colorful", es: "Colorido", cat: "Adjetivos", icon: "🌈" },
-            { id: 11, en: "Beautiful", es: "Hermoso", cat: "Adjetivos", icon: "✨" },
-            { id: 12, en: "Quick", es: "Rápido", cat: "Adjetivos", icon: "⚡" },
-            { id: 13, en: "Noisy", es: "Ruidoso", cat: "Adjetivos", icon: "🔊" },
-            { id: 14, en: "Ugly", es: "Feo", cat: "Adjetivos", icon: "🧟" },
-            { id: 15, en: "Large / Big", es: "Grande", cat: "Adjetivos", icon: "🐘" },
-            { id: 16, en: "Little / Tiny", es: "Pequeño", cat: "Adjetivos", icon: "🐁" },
-            { id: 17, en: "Colors", es: "Colores", cat: "Adjetivos", icon: "🎨" },
+        const params = new URLSearchParams(location.search);
 
-            { id: 18, en: "Staple", es: "Grapa", cat: "Terminación -le", icon: "🖇️" },
-            { id: 19, en: "Single", es: "Único / Solo", cat: "Terminación -le", icon: "1️⃣" },
-            { id: 20, en: "Article", es: "Artículo", cat: "Terminación -le", icon: "📰" },
-            { id: 21, en: "Handle", es: "Mango / Asa", cat: "Terminación -le", icon: "🚪" },
-            { id: 22, en: "Gentle", es: "Suave / Gentil", cat: "Terminación -le", icon: "🧸" },
-            { id: 23, en: "Bubble", es: "Burbuja", cat: "Terminación -le", icon: "🫧" },
+        // Colores por categoría, en orden de aparición. Tonos oscuros: el español
+        // va en blanco encima y tiene que leerse bien.
+        const COLORES = ['#047857', '#1d4ed8', '#b45309', '#6d28d9', '#be123c', '#0f766e', '#a21caf', '#c2410c', '#4338ca', '#15803d'];
 
-            { id: 24, en: "Fly", es: "Volar", cat: "Verbos", icon: "🕊️" },
-            { id: 25, en: "Hop / Jump", es: "Saltar", cat: "Verbos", icon: "🦘" },
-            { id: 26, en: "Make noise", es: "Hacer ruido", cat: "Verbos", icon: "🥁" },
-            { id: 27, en: "Sit", es: "Sentarse", cat: "Verbos", icon: "🪑" },
-            { id: 28, en: "Sleep", es: "Dormir", cat: "Verbos", icon: "😴" },
-            { id: 29, en: "Write / Read", es: "Escribir / Leer", cat: "Verbos", icon: "📖" },
-            { id: 30, en: "Play / Sing", es: "Jugar / Cantar", cat: "Verbos", icon: "🎤" },
-            { id: 31, en: "Buzz", es: "Zumbar", cat: "Verbos", icon: "🐝" },
+        let palabras = [];
+        let categorias = [];      // [{ name, label, color }]
+        let filtro = null;        // null = todas
 
-            { id: 32, en: "Thicket", es: "Matorral", cat: "Naturaleza", icon: "🌿" },
-            { id: 33, en: "Raisin", es: "Pasa", cat: "Naturaleza", icon: "🍇" },
-            { id: 34, en: "Poem / Poet", es: "Poema / Poeta", cat: "Naturaleza", icon: "✍️" },
-            { id: 35, en: "Grass", es: "Césped", cat: "Naturaleza", icon: "🌱" },
-            { id: 36, en: "Breeze", es: "Brisa", cat: "Naturaleza", icon: "🌬️" }
-        ];
+        function mostrarError(msg) {
+            document.getElementById('load-error-detail').innerText = msg;
+            const el = document.getElementById('load-error');
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
 
-        const categories = ["Todas", "Insectos", "Adjetivos", "Terminación -le", "Verbos", "Naturaleza"];
-        const categoryColors = {
-            "Insectos": "#10b981", 
-            "Adjetivos": "#f59e0b", 
-            "Terminación -le": "#8b5cf6", 
-            "Verbos": "#ef4444", 
-            "Naturaleza": "#3b82f6" 
-        };
-
-        let currentFilter = "Todas";
-
-        function renderFilters() {
-            const container = document.getElementById('filter-container');
-            container.innerHTML = '';
-            
-            categories.forEach(cat => {
-                const btn = document.createElement('button');
-                const isSelected = currentFilter === cat;
-                
-                btn.className = `px-5 py-2 rounded-full font-bold text-sm md:text-base transition-[transform] duration-200 transform fine:hover:scale-105 ${
-                    isSelected 
-                    ? 'bg-brand-dark text-white shadow-lg' 
-                    : 'bg-white text-slate-600 hover:bg-brand-light border border-slate-200 shadow-sm'
-                }`;
-                btn.textContent = cat;
-                
-                btn.addEventListener('click', () => {
-                    currentFilter = cat;
-                    renderFilters();
-                    renderCards();
-                });
-                
-                container.appendChild(btn);
+        function normalizar(raw) {
+            const words = Array.isArray(raw) ? raw : raw.words;
+            if (!Array.isArray(words) || !words.length) {
+                throw new Error('El JSON debe tener una propiedad "words" con un array de palabras.');
+            }
+            return words.map((w, i) => {
+                if (!w || typeof w.en !== 'string' || typeof w.es !== 'string') {
+                    throw new Error(`La palabra en la posición ${i + 1} necesita los campos "en" y "es".`);
+                }
+                return { en: w.en, es: w.es, icon: w.icon || '📘', cat: w.cat || 'General' };
             });
         }
 
-        function renderCards() {
-            const container = document.getElementById('flashcard-container');
-            container.innerHTML = '';
-            
-            const filteredData = currentFilter === "Todas" 
-                ? vocabData 
-                : vocabData.filter(item => item.cat === currentFilter);
+        const capitalizar = (t) => { const s = String(t); return s.charAt(0).toUpperCase() + s.slice(1); };
 
-            filteredData.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'card-container h-48 perspective-1000 cursor-pointer w-full';
-                
-                const catColor = categoryColors[item.cat];
+        async function cargar() {
+            const archivo = params.get('data');
+            if (!archivo) return; // la redirección de arriba ya está en marcha
+            try {
+                const r = await fetch(archivo, { cache: 'no-cache' });
+                if (!r.ok) throw new Error(`No se encontró "${archivo}" (HTTP ${r.status}).`);
+                const raw = await r.json();
+                palabras = normalizar(raw);
 
-                card.innerHTML = `
-                    <div class="relative w-full h-full transform-style-3d shadow-md hover:shadow-xl rounded-2xl">
-                        <div class="absolute w-full h-full backface-hidden bg-white rounded-2xl flex flex-col items-center justify-center border-2 border-b-4" style="border-color: ${catColor}20; border-bottom-color: ${catColor}40;">
-                            <span class="text-5xl mb-3 drop-shadow-sm">${item.icon}</span>
-                            <span class="text-xl font-extrabold text-slate-800 text-center px-2 leading-tight">${item.en}</span>
-                            <span class="text-xs font-bold uppercase mt-2 px-2 py-1 rounded-full text-white" style="background-color: ${catColor}">${item.cat}</span>
-                        </div>
-                        <div class="absolute w-full h-full backface-hidden rotate-y-180 rounded-2xl flex flex-col items-center justify-center border-2" style="background-color: ${catColor}; border-color: ${catColor};">
-                            <span class="text-2xl font-extrabold text-white text-center px-4 leading-snug drop-shadow-md">${item.es}</span>
-                            <span class="text-white/80 text-sm mt-4 italic">¡Bien hecho! 🌟</span>
-                        </div>
-                    </div>
-                `;
+                const meta = (Array.isArray(raw) ? {} : raw.meta) || {};
+                const titulo = meta.title || (meta.unit ? `Unidad ${meta.unit}` : 'Vocabulario');
+                document.getElementById('page-title').innerText = `Tarjetas · ${titulo}`;
+                document.title = `Tarjetas: ${titulo}`;
+                document.getElementById('contador').innerText = `${palabras.length} palabras`;
 
-                card.addEventListener('click', function() {
-                    this.classList.toggle('flipped');
+                const etiquetas = {};
+                ((Array.isArray(raw) ? [] : raw.categories) || []).forEach(c => {
+                    if (c && c.name) etiquetas[c.name] = c.label || c.name;
                 });
+                const vistas = [];
+                palabras.forEach(w => { if (!vistas.includes(w.cat)) vistas.push(w.cat); });
+                categorias = vistas.map((name, i) => ({
+                    name,
+                    label: capitalizar(etiquetas[name] || name),
+                    color: COLORES[i % COLORES.length]
+                }));
 
-                container.appendChild(card);
+                try { localStorage.setItem('ingles:ultimo', JSON.stringify('vocabulario.html?' + params.toString().replace(/%2F/gi, '/'))); } catch (e) {}
+                pintarFiltros();
+                pintarTarjetas();
+            } catch (e) {
+                console.error('Error cargando el vocabulario:', e);
+                mostrarError(`Archivo: "${archivo}" — ${e.message}`);
+            }
+        }
+
+        function pintarFiltros() {
+            const caja = document.getElementById('filtros');
+            caja.innerHTML = '';
+            if (categorias.length < 2) return; // un filtro con una sola opción no filtra nada
+            [{ name: null, label: 'Todas' }].concat(categorias).forEach(c => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                const activo = filtro === c.name;
+                b.className = 'shrink-0 min-h-[44px] px-4 rounded-full font-black text-base border-2 transition-colors ' +
+                    (activo ? 'bg-brand-dark border-brand-dark text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-brand');
+                b.textContent = c.label;
+                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+                b.onclick = () => { filtro = c.name; pintarFiltros(); pintarTarjetas(); };
+                caja.appendChild(b);
             });
         }
 
-        function initChart() {
-            const ctx = document.getElementById('categoryChart').getContext('2d');
-            
-            const catCounts = {
-                "Insectos": vocabData.filter(w => w.cat === "Insectos").length,
-                "Adjetivos": vocabData.filter(w => w.cat === "Adjetivos").length,
-                "Terminación -le": vocabData.filter(w => w.cat === "Terminación -le").length,
-                "Verbos": vocabData.filter(w => w.cat === "Verbos").length,
-                "Naturaleza": vocabData.filter(w => w.cat === "Naturaleza").length
-            };
+        function pintarTarjetas() {
+            const lista = document.getElementById('tarjetas');
+            lista.innerHTML = '';
+            const color = {};
+            categorias.forEach(c => { color[c.name] = c; });
 
-            new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(catCounts),
-                    datasets: [{
-                        data: Object.values(catCounts),
-                        backgroundColor: [
-                            categoryColors["Insectos"],
-                            categoryColors["Adjetivos"],
-                            categoryColors["Terminación -le"],
-                            categoryColors["Verbos"],
-                            categoryColors["Naturaleza"]
-                        ],
-                        borderWidth: 0,
-                        hoverOffset: 10
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'right',
-                            labels: {
-                                font: { family: 'Nunito', size: 14, weight: 'bold' },
-                                color: '#475569',
-                                usePointStyle: true,
-                                padding: 20
-                            }
-                        },
-                        tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                            titleFont: { family: 'Nunito', size: 14 },
-                            bodyFont: { family: 'Nunito', size: 14, weight: 'bold' },
-                            padding: 12,
-                            cornerRadius: 8,
-                            callbacks: {
-                                label: function(context) {
-                                    return ` ${context.label}: ${context.raw} palabras`;
-                                }
-                            }
-                        }
-                    },
-                    cutout: '65%'
+            palabras.filter(w => filtro === null || w.cat === filtro).forEach(w => {
+                const cat = color[w.cat];
+                const li = document.createElement('li');
+                li.className = 'tarjeta h-44 md:h-48';
+                li.style.setProperty('--color-cat', cat.color);
+
+                // Todo con textContent: los datos vienen de un JSON del bot
+                const voltear = document.createElement('button');
+                voltear.type = 'button';
+                voltear.className = 'voltear';
+                voltear.setAttribute('aria-pressed', 'false');
+                voltear.setAttribute('aria-label', `${w.en}. Toca para ver qué significa`);
+
+                const giro = document.createElement('span');
+                giro.className = 'giro block';
+
+                const delante = document.createElement('span');
+                delante.className = 'cara bg-white border-2 shadow-md';
+                delante.style.borderColor = cat.color + '55';
+                delante.style.borderBottomWidth = '5px';
+                const icono = document.createElement('span');
+                // Las palabras largas ("cutting down on rubbish") ocupan tres líneas:
+                // emoji y letra un poco más pequeños para que quepan sin cortarse
+                const larga = w.en.length > 14;
+                icono.className = 'emoji mb-2 ' + (larga ? 'text-4xl' : 'text-5xl');
+                icono.setAttribute('aria-hidden', 'true');
+                icono.textContent = w.icon;
+                const en = document.createElement('span');
+                en.className = 'font-black text-slate-800 leading-tight ' + (larga ? 'text-lg' : 'text-xl');
+                en.lang = 'en';
+                en.textContent = w.en;
+                const pill = document.createElement('span');
+                pill.className = 'mt-2 px-2 py-0.5 rounded-full text-xs font-black text-white uppercase tracking-wide';
+                pill.style.background = cat.color;
+                pill.textContent = cat.label;
+                delante.append(icono, en, pill);
+
+                const detras = document.createElement('span');
+                detras.className = 'cara detras shadow-md';
+                detras.style.background = cat.color;
+                const es = document.createElement('span');
+                es.className = 'text-2xl font-black leading-snug';
+                es.textContent = w.es;
+                const en2 = document.createElement('span');
+                en2.className = 'mt-2 text-base font-bold opacity-90';
+                en2.lang = 'en';
+                en2.textContent = w.en;
+                detras.append(es, en2);
+
+                giro.append(delante, detras);
+                voltear.appendChild(giro);
+                voltear.onclick = () => {
+                    const v = li.classList.toggle('volteada');
+                    voltear.setAttribute('aria-pressed', v ? 'true' : 'false');
+                    voltear.setAttribute('aria-label', v ? `${w.en}: ${w.es}` : `${w.en}. Toca para ver qué significa`);
+                };
+
+                const oir = document.createElement('button');
+                oir.type = 'button';
+                oir.className = 'oir emoji';
+                oir.textContent = '🔊';
+                oir.setAttribute('aria-label', `Escuchar ${w.en}`);
+                oir.onclick = () => hablar(w.en);
+
+                li.append(voltear, oir);
+                lista.appendChild(li);
+            });
+        }
+
+        // --- AUDIO --- (igual que en la trivia)
+        let vozIngles = null;
+        function buscarVoz() {
+            if (!('speechSynthesis' in window)) return;
+            const voces = speechSynthesis.getVoices();
+            vozIngles = voces.find(v => /^en[-_]US/i.test(v.lang) && v.localService)
+                || voces.find(v => /^en[-_]US/i.test(v.lang))
+                || voces.find(v => /^en/i.test(v.lang))
+                || null;
+        }
+        if ('speechSynthesis' in window) {
+            buscarVoz();
+            speechSynthesis.addEventListener('voiceschanged', buscarVoz);
+        }
+
+        function hablar(texto) {
+            const limpio = texto.replace(/\//g, ' or ');
+            if (window.currentAudio) window.currentAudio.pause();
+            if (vozIngles) {
+                speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(limpio);
+                u.voice = vozIngles;
+                u.lang = vozIngles.lang;
+                u.rate = 0.9;
+                speechSynthesis.speak(u);
+                return;
+            }
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-US&client=tw-ob&q=${encodeURIComponent(limpio)}`;
+            window.currentAudio = new Audio(url);
+            window.currentAudio.play().catch(() => {
+                if ('speechSynthesis' in window) {
+                    const u = new SpeechSynthesisUtterance(limpio);
+                    u.lang = 'en-US';
+                    speechSynthesis.speak(u);
                 }
             });
         }
 
-        renderFilters();
-        renderCards();
-        initChart();
-
-    </script>
-    <script>
-        // El menú marca "Sigue aquí" en el último juego abierto
-        try { localStorage.setItem('ingles:ultimo', JSON.stringify(location.pathname.split('/').pop() + location.search)); } catch (e) {}
+        cargar();
     </script>
 </body>
 </html>

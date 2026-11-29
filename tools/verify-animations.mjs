@@ -35,7 +35,7 @@ const PAGINAS = [
   'trivia.html?data=riddles-05.json',
   'vocabulario-unidad.html?data=words-science-cuerpo.json',
   'vocabulario-unidad.html?data=words-05.json',
-  'vocabulario.html',
+  'vocabulario.html?data=words-08.json',
   'emparejar.html?data=words-05.json',
 ];
 

@@ -7,7 +7,7 @@ deduce leyendo el código.
 
 - **Sin build, sin npm, sin frameworks.** Cada `.html` es autocontenido y se abre con
   doble clic. Cualquier sugerencia que requiera `npm install`, un bundler, React o
-  Tailwind vía PostCSS está fuera de alcance. Tailwind y Chart.js entran por CDN a
+  Tailwind vía PostCSS está fuera de alcance. Tailwind entra por CDN a
   propósito.
 - **Google Fonts por `<link>` es intencional.** No hay paso de build para self-hostear
   Nunito. Varias skills de diseño lo prohíben; aquí no aplica.
@@ -32,17 +32,20 @@ deduce leyendo el código.
   comprensión lectora. Una unidad nueva es un JSON nuevo, nunca un HTML nuevo.
   Science también va por JSON (`words-science-*.json`); `triviaScience.html` y
   `vocabulario-science.html` son solo redirecciones para no romper enlaces viejos.
-  Solo las flashcards (`vocabulario.html`) siguen con array inline.
+  Ya no queda ningún juego con array inline.
 - **La trivia se juega en rondas de 10 y en tres modos** (Reconocer, Recordar,
   Escribir). El "escucha primero" solo aplica a Reconocer: en los otros dos oír la
   palabra antes daría la respuesta, así que suena **al acertar**. No lo "arregles"
   poniendo el botón de escuchar en todos los modos. La sesión se guarda en
   `localStorage` (`ingles:sesion:<href>:<modo>`) y se invalida sola si el JSON
   cambia de tamaño.
-- **`emparejar.html` (Unir) no tiene entradas en `units.json`.** El menú añade un
-  botón Unir junto a cada `vocabulario-unidad.html?data=…` (función `conUnir` en
-  `index.html`), también en la tarjeta del examen. Así las unidades que publica el
-  bot lo tienen sin tocar el bot. Lee el mismo `words-NN.json`. Rondas de 5–6
+- **Tarjetas (`vocabulario.html`) y Unir (`emparejar.html`) no tienen entradas en
+  `units.json`.** El menú añade los dos alrededor de cada
+  `vocabulario-unidad.html?data=…` (función `conDerivados` en `index.html`), también
+  en la tarjeta del examen, en orden Tarjetas, Trivia, Unir. Así las unidades que
+  publica el bot los tienen sin tocar el bot. Leen el mismo `words-NN.json`. No
+  vuelvas a añadir una entrada `vocabulario.html` a `units.json`: saldría repetida.
+  `vocabulario.html` sin `?data=` redirige a la Unidad 5 (enlaces viejos). Unir: rondas de 5–6
   parejas porque más no cabe en 390 px sin scroll. Solo guarda estrellas, no
   "palabras por repasar", para que el menú no cuente doble.
 - **Se publica en GitHub Pages** (hay `.nojekyll`). Todo tiene que funcionar como

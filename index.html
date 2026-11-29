@@ -553,22 +553,27 @@
                 return a;
             }
 
-            // Cada trivia de palabras trae su juego de unir parejas, que lee el
-            // mismo JSON. Se deriva aquí y no en units.json para que las unidades
-            // que publica el bot lo tengan sin tocar el bot.
-            function conUnir(juegos) {
+            // Cada trivia de palabras trae sus Tarjetas y su Unir, que leen el
+            // mismo JSON. Se derivan aquí y no en units.json para que las unidades
+            // que publica el bot los tengan sin tocar el bot. Orden: primero se
+            // estudia (Tarjetas), luego se practica (Trivia, Unir).
+            function conDerivados(juegos) {
                 var salida = [];
                 juegos.forEach(function (j) {
-                    salida.push(j);
                     var m = /^vocabulario-unidad\.html\?(.*)$/.exec(j.href);
-                    if (!m) return;
-                    salida.push({
-                        href: 'emparejar.html?' + m[1],
-                        category: 'emparejar',
-                        unit: j.unit,
-                        label: j.label ? 'Unir · ' + j.label : undefined,
-                        desc: j.desc
-                    });
+                    if (!m) { salida.push(j); return; }
+                    var derivado = function (href, categoria, texto) {
+                        return {
+                            href: href + '?' + m[1],
+                            category: categoria,
+                            unit: j.unit,
+                            label: j.label ? texto + ' · ' + j.label : undefined,
+                            desc: j.desc
+                        };
+                    };
+                    salida.push(derivado('vocabulario.html', 'vocabulario', 'Tarjetas'));
+                    salida.push(j);
+                    salida.push(derivado('emparejar.html', 'emparejar', 'Unir'));
                 });
                 return salida;
             }
@@ -666,8 +671,8 @@
                     if (!j) return;
                     var clave = unidadDe(j);
                     var g = grupos.filter(function (x) { return x.clave === clave; })[0];
-                    // La trivia y su Unir, uno detrás del otro
-                    conUnir([j]).forEach(function (x) {
+                    // Tarjetas, Trivia y Unir de cada unidad del examen
+                    conDerivados([j]).forEach(function (x) {
                         var li = el('li');
                         li.appendChild(crearBotonJuego(x, progreso, ultimo, g ? g.titulo : ''));
                         lista.appendChild(li);
@@ -714,7 +719,7 @@
 
                 var progreso = leerLocal(CLAVE_PROGRESO, {}) || {};
                 var ultimo = leerLocal(CLAVE_ULTIMO, null);
-                var grupos = agrupar(conUnir(juegos), (datos && datos.units) || {});
+                var grupos = agrupar(conDerivados(juegos), (datos && datos.units) || {});
 
                 pintarExamen(datos && datos.exam, juegos, grupos, progreso, ultimo);
                 pintarFiltros(grupos);
