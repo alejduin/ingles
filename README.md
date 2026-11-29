@@ -9,7 +9,6 @@ A suite of interactive, client-side web applications designed to help Spanish-sp
 | Game | File | Type | Vocabulary |
 |------|------|------|------------|
 | **Vocabulario** | [`vocabulario.html`](https://alejduin.github.io/ingles/vocabulario.html) | Flashcard dashboard with flip cards and progress chart | Unit 5: Insects, Adjectives, -le words, Verbs, Nature (36 words) |
-| **Pares de Palabras** | [`pares-de-palabras.html`](https://alejduin.github.io/ingles/pares-de-palabras.html) | Memory-style matching game (English ↔ Spanish cards) | Unit 5 (36 pairs) |
 | **Trivia Unidad 5** | [`vocabulario-unidad.html?data=words-05.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-05.json) | Reusable multiple-choice quiz | Unit 5: Adjectives, Colors, Animals, Nature, Clothing, Verbs (89 words) |
 | **Trivia Unidad 1** | [`vocabulario-unidad.html?data=words-01.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-01.json) | Reusable multiple-choice quiz | Unit 1: Events, Sports, Feelings (-ed), Descriptions (-ing) (26 words) |
 | **Trivia Unidad 2** | [`vocabulario-unidad.html?data=words-02.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-02.json) | Reusable multiple-choice quiz | Unit 2: Actions, Nature, Gerunds (27 words) |
@@ -29,7 +28,6 @@ A suite of interactive, client-side web applications designed to help Spanish-sp
 
 - **Flashcards** (`vocabulario.html`): Click cards to flip between English and Spanish. A doughnut chart shows category progress.
 - **Trivia** (all trivia files): Click the speaker icon to hear pronunciation, then choose the correct translation. Must listen before answering.
-- **Pares de Palabras** (`pares-de-palabras.html`): Match English cards to their Spanish pair. Cards remain face-up when matched correctly.
 
 ## Tech Stack
 
@@ -106,7 +104,7 @@ Notes:
 - A plain array and the older `"correct_answer": "string"` field are both still accepted, so files written before this schema keep working.
 - Validation is strict and the error names the offending question, e.g. *"La pregunta 3 repite «taxi» como correcta e incorrecta a la vez"*.
 
-**3. Legacy inline lists** — the older games (`vocabulario.html`, both `*-science.html`, `pares-de-palabras.html`) still keep the vocabulary as an inline `fullVocabList` array:
+**3. Legacy inline lists** — the older games (`vocabulario.html`, both `*-science.html`) still keep the vocabulary as an inline `fullVocabList` array:
 
 ```js
 { id: Number, en: "English", es: "Español", icon: "emoji", cat: "category" }
@@ -136,7 +134,6 @@ ingles/
 ├── units.json                    # manifest: every game card and filter
 ├── vocabulario.html              # Flashcards Unit 5 (Chart.js dashboard)
 ├── trivia.html                   # Reusable riddle quiz, reads ?data=<file>.json
-├── pares-de-palabras.html        # Matching game Unit 5
 ├── vocabulario-unidad.html       # Reusable word quiz, reads ?data=<file>.json
 ├── words-01.json                 # Unit 1 vocabulary
 ├── words-02.json                 # Unit 2 vocabulary
@@ -223,7 +220,7 @@ It writes `words-NN.json`, `riddles-NN.json`, and merges the new cards into `uni
 
 | Files | Brand Color |
 |-------|-------------|
-| `vocabulario.html`, `pares-de-palabras.html` | Amber/Yellow |
+| `vocabulario.html` | Amber/Yellow |
 | `vocabulario-unidad.html` (default), `trivia.html` (default), `triviaScience.html` | Sky Blue |
 | `vocabulario-science.html` | Green |
 

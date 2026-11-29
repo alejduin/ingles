@@ -98,6 +98,11 @@ dentro de un ejercicio pero no el enunciado. Esa última regla subió la cobertu
 
 ## Deuda conocida
 
+- **Adivinanzas está oculta**, no borrada: `CATEGORIAS_OCULTAS` en `index.html` la
+  filtra del menú. Va en el HTML porque el bot reescribe `units.json`. El bot sigue
+  generando `riddles-NN.json` en cada publicación. Plan de rediseño en
+  `plans/004-rediseno-ux.md`.
+
 - `cdn.tailwindcss.com` compila en el navegador y no está pensado para producción.
   Aceptado a cambio de no tener build.
 - Los tres planes de `plans/` están aplicados **y verificados** en un Chromium real

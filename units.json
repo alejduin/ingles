@@ -78,18 +78,6 @@
       "ariaLabel": "Jugar Trivia Unit 5: insectos, adjetivos y naturaleza"
     },
     {
-      "title": "Parejas – Unit 5",
-      "href": "pares-de-palabras.html",
-      "icon": "🃏",
-      "iconLabel": "naipes",
-      "desc": "Empareja cada palabra en inglés con su traducción al español. ¡Memoriza y gana!",
-      "category": "juego",
-      "badge": "Juego",
-      "count": "36 pares",
-      "theme": "amber",
-      "ariaLabel": "Jugar Parejas Unit 5: empareja inglés con español"
-    },
-    {
       "title": "Trivia – Unit 1",
       "href": "vocabulario-unidad.html?data=words-01.json",
       "icon": "⚡",

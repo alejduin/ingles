@@ -36,7 +36,6 @@ const PAGINAS = [
   'triviaScience.html',
   'vocabulario-science.html',
   'vocabulario-unidad.html?data=words-05.json',
-  'pares-de-palabras.html',
   'vocabulario.html',
 ];
 

@@ -135,6 +135,25 @@
             from { opacity: 0; }
             to   { opacity: 1; }
         }
+        /* Celebración final: confeti y estrellas. Solo transform y opacity.
+           Las trayectorias las genera celebrar() con WAAPI. */
+        .confetti-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            top: 0;
+            line-height: 1;
+            will-change: transform, opacity;
+        }
+        .confetti-paper {
+            width: 10px;
+            height: 14px;
+            border-radius: 2px;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col items-center py-6 px-4">
@@ -200,7 +219,7 @@
         </div>
     </div>
 
-    <!-- Modal de Victoria (Reutilizando la IA) -->
+    <!-- Modal de victoria -->
     <div id="win-modal" class="fixed inset-0 bg-slate-900/80 hidden flex-col items-center justify-center z-50 p-4">
         <div class="modal-enter text-center flex flex-col items-center max-w-2xl w-full bg-white rounded-3xl p-8 md:p-12 shadow-2xl relative">
 
@@ -210,21 +229,12 @@
 
             <p class="text-xl text-slate-600 font-bold mb-8">¡Completaste todas las palabras como un campeón!</p>
 
-            <div class="w-full bg-blue-50 rounded-2xl p-6 mb-8 border-2 border-blue-200">
-                <h3 class="text-lg font-bold text-blue-800 mb-3">🎁 Premio Especial de Inteligencia Artificial</h3>
-                <p class="text-sm text-blue-700 mb-4">Pídele al robot que invente una historia cortita con algunas de las palabras que aprendiste.</p>
-                <button id="btn-gemini" onclick="generateGeminiStory()" class="bg-gradient-to-r from-blue-400 to-brand hover:from-blue-500 hover:to-brand-dark text-white px-6 py-3 rounded-full font-bold text-lg shadow-md transition-transform transform fine:hover:scale-105 flex items-center gap-2 mx-auto">
-                    <span>✨</span> ¡Crear cuento mágico!
-                </button>
-
-                <div id="gemini-output" class="mt-6 text-xl font-bold text-slate-800 hidden bg-white p-4 rounded-xl shadow-inner min-h-[80px] flex items-center justify-center text-center">
-                </div>
-            </div>
 
             <button onclick="initGame()" class="bg-brand hover:bg-brand-dark text-white px-8 py-4 rounded-2xl font-black text-xl shadow-lg transition-colors w-full md:w-auto">
                 Jugar de nuevo ▶️
             </button>
         </div>
+        <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
     </div>
 
     <script>
@@ -398,11 +408,9 @@
             elTotal.innerText = fullVocabList.length;
             updateScoreUI();
 
-            // Reset IA state
-            document.getElementById('gemini-output').innerHTML = '';
-            document.getElementById('gemini-output').classList.add('hidden');
-            document.getElementById('btn-gemini').disabled = false;
-            document.getElementById('btn-gemini').classList.remove('opacity-50', 'cursor-not-allowed');
+            // Si se reinicia desde el modal, se limpia el confeti que quede
+            const capaConfeti = document.getElementById('confetti-layer');
+            if (capaConfeti) capaConfeti.innerHTML = '';
 
             loadNextQuestion();
         }
@@ -419,6 +427,7 @@
                 setTimeout(() => {
                     winModal.classList.remove('hidden');
                     winModal.classList.add('flex');
+                    celebrar();
                 }, 500);
                 return;
             }
@@ -543,56 +552,62 @@
             setTimeout(() => card.classList.remove('scale-95'), 150);
         }
 
-        // --- LÓGICA DE GEMINI API ---
-        async function generateGeminiStory() {
-            const btn = document.getElementById('btn-gemini');
-            const outputBox = document.getElementById('gemini-output');
+        // --- CELEBRACIÓN FINAL ---
+        // Confeti y estrellas al completar la trivia. Pasa una vez por partida,
+        // así que aquí sí cabe el adorno. Se usa WAAPI y no keyframes de CSS
+        // porque cada pieza lleva su propia trayectoria aleatoria y se borra
+        // al terminar. Caen a velocidad constante (linear), como el papel de verdad.
+        const CONFETI_COLORES = ['#facc15', '#38bdf8', '#f472b6', '#4ade80', '#fb923c', '#a78bfa'];
+        const CONFETI_ESTRELLAS = ['⭐', '🌟', '✨'];
 
-            btn.disabled = true;
-            btn.classList.add('opacity-50', 'cursor-not-allowed');
-            outputBox.classList.remove('hidden');
-            outputBox.innerHTML = '<span class="animate-pulse">Imaginando una historia genial... 🤖💭</span>';
+        function alAzar(lista) {
+            return lista[Math.floor(Math.random() * lista.length)];
+        }
 
-            // Elegir 3 palabras aleatorias de todo el vocabulario
-            const randomWords = shuffleArray([...fullVocabList]).slice(0, 3);
-            const wordsText = randomWords.map(w => `${w.es} (${w.en})`).join(', ');
+        function celebrar() {
+            const capa = document.getElementById('confetti-layer');
+            if (!capa || typeof capa.animate !== 'function') return;
+            capa.innerHTML = '';
 
-            const promptText = `Escribe un minicuento (máximo 30 palabras) muy creativo, gracioso y fácil de entender para un niño de 8 años. El cuento DEBE incluir estas 3 cosas: ${wordsText}. Usa emojis para que sea divertido.`;
+            // Con movimiento reducido no cae nada: aparecen unas pocas estrellas
+            // quietas (solo opacidad), que siguen diciendo "lo lograste".
+            const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const total = reducir ? 8 : 48;
 
-            const apiKey = ""; // El entorno provee la clave
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            for (let i = 0; i < total; i++) {
+                const pieza = document.createElement('span');
+                pieza.className = 'confetti-piece';
 
-            const payload = {
-                contents: [{ parts: [{ text: promptText }] }],
-                systemInstruction: { parts: [{ text: "Eres un cuentacuentos infantil muy alegre. Responde en español." }] }
-            };
-
-            let retries = 5;
-            let delay = 1000;
-
-            for (let i = 0; i < retries; i++) {
-                try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-
-                    const data = await response.json();
-                    const aiText = data.candidates[0].content.parts[0].text;
-                    outputBox.innerHTML = aiText;
-                    return;
-
-                } catch (error) {
-                    if (i === retries - 1) {
-                        outputBox.innerHTML = '<span class="text-red-500">Uy, el robot se quedó sin batería. ¡Inténtalo de nuevo más tarde! 🔋</span>';
-                    } else {
-                        await new Promise(res => setTimeout(res, delay));
-                        delay *= 2;
-                    }
+                if (reducir || i % 3 === 0) {
+                    pieza.textContent = alAzar(CONFETI_ESTRELLAS);
+                    pieza.style.fontSize = `${18 + Math.random() * 16}px`;
+                } else {
+                    pieza.classList.add('confetti-paper');
+                    pieza.style.background = alAzar(CONFETI_COLORES);
                 }
+                pieza.style.left = `${Math.random() * 100}%`;
+                capa.appendChild(pieza);
+
+                if (reducir) {
+                    pieza.style.top = `${8 + Math.random() * 80}%`;
+                    pieza.animate([{ opacity: 0 }, { opacity: 1 }],
+                        { duration: 200, easing: 'ease-out', fill: 'forwards' });
+                    continue;
+                }
+
+                const deriva = (Math.random() - 0.5) * 160;   // px hacia los lados
+                const giro = (Math.random() - 0.5) * 720;      // grados
+                const caida = pieza.animate([
+                    { transform: 'translate3d(0, -10vh, 0) rotate(0deg)', opacity: 1 },
+                    { transform: `translate3d(${deriva * 0.6}px, 65vh, 0) rotate(${giro * 0.7}deg)`, opacity: 1, offset: 0.7 },
+                    { transform: `translate3d(${deriva}px, 105vh, 0) rotate(${giro}deg)`, opacity: 0 }
+                ], {
+                    duration: 1800 + Math.random() * 1400,
+                    delay: Math.random() * 500,            // escalonado: no salen todas a la vez
+                    easing: 'linear',
+                    fill: 'backwards'                      // durante el retraso esperan fuera de pantalla
+                });
+                caida.onfinish = () => pieza.remove();
             }
         }
 

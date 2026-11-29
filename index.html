@@ -496,6 +496,12 @@
             'use strict';
 
             var TEMAS = ['amber', 'sky', 'green', 'violet'];
+
+            // Categorías ocultas del menú. Se filtran aquí y no en units.json porque
+            // el bot de n8n reescribe units.json al publicar y volvería a meterlas.
+            // Las páginas y los JSON siguen existiendo: quitar el id las devuelve.
+            // 'adivinanzas': en pausa hasta revisar si cumple su objetivo.
+            var CATEGORIAS_OCULTAS = ['adivinanzas'];
             var lista = document.getElementById('game-list');
             var filtros = document.getElementById('filters');
             var cajaError = document.getElementById('list-error');
@@ -584,6 +590,11 @@
 
             function pintar(datos) {
                 var juegos = Array.isArray(datos) ? datos : datos.games;
+                if (Array.isArray(juegos)) {
+                    juegos = juegos.filter(function(j) {
+                        return CATEGORIAS_OCULTAS.indexOf(j.category) === -1;
+                    });
+                }
                 if (!Array.isArray(juegos) || juegos.length === 0) {
                     throw new Error('units.json no trae un array "games" con contenido.');
                 }
