@@ -29,6 +29,30 @@
   ],
   "games": [
     {
+      "title": "Examen 3T – Unidades 13–14",
+      "href": "vocabulario-unidad.html?data=words-13-14.json",
+      "icon": "⚙️",
+      "iconLabel": "engranaje",
+      "desc": "Máquinas simples, inventos, vidrio, sufijos -ful/-less y adverbios.",
+      "category": "trivia",
+      "badge": "Trivia",
+      "count": "52 palabras",
+      "theme": "sky",
+      "ariaLabel": "Jugar Trivia del examen del tercer trimestre, unidades 13 y 14: inventos y máquinas simples"
+    },
+    {
+      "title": "Examen 3T – Unidades 15–17",
+      "href": "vocabulario-unidad.html?data=words-15-17.json",
+      "icon": "🌻",
+      "iconLabel": "girasol",
+      "desc": "Plantas, palabras de medida, comunidad, sentimientos y preposiciones de movimiento.",
+      "category": "trivia",
+      "badge": "Trivia",
+      "count": "62 palabras",
+      "theme": "sky",
+      "ariaLabel": "Jugar Trivia del examen del tercer trimestre, unidades 15 a 17: plantas y direcciones"
+    },
+    {
       "title": "Flashcards – Unit 5",
       "href": "vocabulario.html",
       "icon": "📚",
