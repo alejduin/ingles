@@ -8,7 +8,7 @@ A suite of interactive, client-side web applications designed to help Spanish-sp
 
 | Game | File | Type | Vocabulary |
 |------|------|------|------------|
-| **Trivia Unidad 5** | [`vocabulario-unidad.html?data=words-05.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-05.json) | Reusable multiple-choice quiz | Unit 5: Adjectives, Colors, Animals, Nature, Clothing, Verbs (89 words) |
+| **Trivia Unidad 5** | [`vocabulario-unidad.html?data=words-05.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-05.json) | Reusable multiple-choice quiz | Unit 5: Adjectives, Colors, Animals, Nature, Clothing, Verbs (95 words) |
 | **Trivia Unidad 1** | [`vocabulario-unidad.html?data=words-01.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-01.json) | Reusable multiple-choice quiz | Unit 1: Events, Sports, Feelings (-ed), Descriptions (-ing) (26 words) |
 | **Trivia Unidad 2** | [`vocabulario-unidad.html?data=words-02.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-02.json) | Reusable multiple-choice quiz | Unit 2: Actions, Nature, Gerunds (27 words) |
 | **Trivia Unidad 10** | [`vocabulario-unidad.html?data=words-10.json`](https://alejduin.github.io/ingles/vocabulario-unidad.html?data=words-10.json) | Reusable multiple-choice quiz | Unit 10: Transport, Energy, Quantifiers, Places (27 words) |

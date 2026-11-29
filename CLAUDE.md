@@ -131,12 +131,16 @@ dentro de un ejercicio pero no el enunciado. Esa última regla subió la cobertu
   (`node tools/verify-animations.mjs`, que además comprueba vuelta al menú, que no
   vuelve Gemini, el confeti y que Unir no hace scroll en 390 px). Queda el juicio humano: el verificador dice
   si el movimiento ocurre, no si gusta.
-- `words-05.json` tiene 89 palabras, más del doble que las unidades escritas a mano.
+- `words-05.json` tiene 95 palabras, más del doble que las unidades escritas a mano.
   Es todo contenido legítimo de la unidad, pero es un cuestionario largo. Decisión
   consciente de dejarlo así por ahora.
+- Las seis últimas de `words-05.json` (`colors`, `make noise`, `sit`, `sleep`, `play`,
+  `sing`) están **añadidas a mano**: venían de la antigua lista de tarjetas de la Unidad 5
+  y el bot no las extrajo. Si el bot vuelve a publicar la Unidad 5, las pisa.
 - Quedan cuatro pares base/gerundio duplicados en `words-05.json` (`write`/`writing`,
   `shine`/`shining`, `leap`/`leaping`, `escaped`/`escaping`). El dedup del extractor solo
-  cubre `+s`/`+es`.
+  cubre `+s`/`+es`. Los pares `sit`/`sitting`, `sleep`/`sleeping`, `play`/`playing` y
+  `sing`/`singing` son a propósito: la lista antigua enseñaba la forma base.
 - La reserva de `Extraer pagina` es Claude, y su credencial no funciona mientras la
   cuenta de Anthropic siga bloqueada. Si Vertex falla, verás dos errores encadenados.
 

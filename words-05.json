@@ -614,6 +614,42 @@
       "es": "feo",
       "icon": "🧟",
       "cat": "adjetivos"
+    },
+    {
+      "en": "colors",
+      "es": "colores",
+      "icon": "🎨",
+      "cat": "colores"
+    },
+    {
+      "en": "make noise",
+      "es": "hacer ruido",
+      "icon": "🥁",
+      "cat": "verbos"
+    },
+    {
+      "en": "sit",
+      "es": "sentarse",
+      "icon": "🪑",
+      "cat": "verbos"
+    },
+    {
+      "en": "sleep",
+      "es": "dormir",
+      "icon": "😴",
+      "cat": "verbos"
+    },
+    {
+      "en": "play",
+      "es": "jugar",
+      "icon": "⚽",
+      "cat": "verbos"
+    },
+    {
+      "en": "sing",
+      "es": "cantar",
+      "icon": "🎤",
+      "cat": "verbos"
     }
   ]
 }
